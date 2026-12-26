@@ -1,5 +1,5 @@
 import { chave, semAcento } from './util.js';
-// As receitas saem do texto do cardápio. É aproximação: falta validar com o Uriel.
+// As receitas saem do texto do cardápio. É aproximação: falta validar com o Danilo.
 export const ingredientes = descricao => descricao
   ? descricao.split(/, | e /).map(t => { const m = t.match(/^(\d+) (?:fatias de )?(.*)$/); return m ? { nome: m[2], qtd: +m[1] } : { nome: t, qtd: 1 }; })
   : [];

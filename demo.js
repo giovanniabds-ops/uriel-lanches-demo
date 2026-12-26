@@ -1,12 +1,12 @@
 // Demonstração: mesmas regras, telas e fila de impressão do sistema de verdade, sem servidor nem impressora.
 import { iniciar } from './app.js';
 import { Memoria } from './nucleo/memoria.js';
-import { semear, executar, visao, caixa } from './nucleo/nucleo.js';
+import { semear, executar, visao, caixa, atalhos } from './nucleo/nucleo.js';
 import { FilaDeImpressao } from './nucleo/fila-impressao.js';
 import { Aviso, diaDeTrabalho } from './nucleo/util.js';
 
-const PESSOAS = [{ id: 'u1', nome: 'Uriel', funcao: 'dono', ativo: true }, { id: 'u2', nome: 'Ana', funcao: 'atendente', ativo: true }, { id: 'u3', nome: 'Chapa', funcao: 'chapa', ativo: true }];
-const INTEGRACAO = { nome: 'Integração', funcao: 'sistema' }, GUARDA = 'uriel-demo-2', MIN = 60e3;
+const PESSOAS = [{ id: 'u1', nome: 'Danilo', funcao: 'dono', ativo: true }, { id: 'u2', nome: 'Ana', funcao: 'atendente', ativo: true }, { id: 'u3', nome: 'Chapa', funcao: 'chapa', ativo: true }];
+const INTEGRACAO = { nome: 'Integração', funcao: 'sistema' }, GUARDA = 'uriel-demo-3', MIN = 60e3;
 // Prazo da demonstração: vale até o fim deste dia, em Cuiabá. Para mudar, troque só esta linha.
 const ATE = '2026-12-28';
 const FIM = Date.parse(ATE + 'T23:59:59-04:00'), ATE_BR = ATE.split('-').reverse().join('/'), acabou = () => Date.now() > FIM;
@@ -68,7 +68,7 @@ iniciar({
   eu: async () => ({ usuario, primeiro: false, local: true, pessoas: PESSOAS }), entrar: async id => { usuario = PESSOAS.find(p => p.id === id); }, sair: async () => { usuario = null; },
   estado: async () => ({ ...structuredClone(visao(b, logado())), situacaoImpressora: fila.situacao }),
   fazer: async (c, d) => { const r = executar(b, logado(), c, d); fila.rodar(); return r ? { id: r.id, num: r.num } : {}; },
-  caixa: async dia => caixa(b, logado(), dia), impressoras: async () => [{ nome: 'Bematech MP-4200 TH (demonstração)', padrao: true }], equipe: async () => PESSOAS, celulares: async () => [],
+  atalhos: async () => structuredClone(atalhos(b, logado())), caixa: async dia => caixa(b, logado(), dia), impressoras: async () => [{ nome: 'Bematech MP-4200 TH (demonstração)', padrao: true }], equipe: async () => PESSOAS, celulares: async () => [],
   salvarPessoa: async () => { throw new Aviso('Na demonstração a equipe é fixa. No sistema de verdade, você cadastra cada um com seu PIN.'); },
   aoMudar(f) { mudou = f; },
 });

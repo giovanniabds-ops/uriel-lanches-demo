@@ -2,6 +2,7 @@
 import { Aviso, diaDeTrabalho, reais, chave } from './util.js';
 import { ingredientes, consumo, itensDeEstoque } from './receita.js';
 import { MODOS } from './bytes.js';
+import { numeroZap } from './whatsapp.js';
 
 export const FUNCOES = { dono: 'Dono', atendente: 'Atendente', chapa: 'Chapa' };
 export const CANAIS = ['Balcão', 'WhatsApp', 'B2'];
@@ -144,6 +145,8 @@ const COMANDOS = {
     if (['novo', 'pronto'].includes(d.para)) for (const t of b.todos('trabalhos')) if (t.pedido === p.id && t.pulou) b.gravar('trabalhos', { ...t, estado: 'aguardando', pulou: false, motivo: '', proxima: 0, em: agora });
     return b.gravar('pedidos', { ...p, situacao: d.para, historico: [...p.historico, { em: agora, quem: u.nome, situacao: d.para }] });
   } },
+  // Alguém abriu o WhatsApp para avisar o cliente desta etapa: os outros celulares veem e não avisam de novo.
+  avisou: { quem: ['dono', 'atendente'], faz(b, d) { const p = achar(b, 'pedidos', d.id, 'Pedido não encontrado.'); return p.avisado === p.situacao ? p : b.gravar('pedidos', { ...p, avisado: p.situacao }); } },
   cancelarPedido: { quem: ['dono', 'atendente'], faz(b, d, u, agora) {
     const p = achar(b, 'pedidos', d.id, 'Pedido não encontrado.');
     if (p.situacao === 'cancelado') return p;
@@ -276,6 +279,22 @@ export function visao(b, u, agora = Date.now()) {
     gastos: b.todos('gastos').filter(g => g.dia === dia), estoque: listaDeEstoque(b, agora),
   });
   return v;
+}
+
+// Atalhos para anotar mais rápido: o que mais sai e o último pedido de cada cliente. Olha 30 dias, e só o que a faxina ainda não apagou.
+export function atalhos(b, u, agora = Date.now()) {
+  if (!['dono', 'atendente'].includes(u?.funcao)) throw new Aviso('Só quem atende vê os clientes.', 'permissao');
+  const L = b.todos('pedidos').filter(p => p.situacao !== 'cancelado' && p.em > agora - 30 * 24 * H).sort((a, c) => c.em - a.em), saiu = {}, clientes = new Map();
+  for (const p of L) for (const i of p.itens) if (i.produto) saiu[i.produto] = (saiu[i.produto] ?? 0) + i.qtd;
+  const adicional = new Map(b.todos('adicionais').map(a => [a.nome, a.id]));
+  for (const p of L) {
+    if (p.tipo === 'mesa' || p.idExterno || !p.quem) continue; // mesa não é cliente; iFood repete pelo iFood
+    const quem = numeroZap(p.telefone) || chave(p.quem); if (clientes.has(quem)) continue;
+    clientes.set(quem, { id: p.id, em: p.em, dia: p.dia, quem: p.quem, tipo: p.tipo, canal: p.canal, telefone: p.telefone, endereco: p.endereco, taxa: p.taxa,
+      itens: p.itens.map(i => ({ produto: i.produto, nome: i.nome, qtd: i.qtd, sem: i.sem, mais: i.mais.map(a => adicional.get(a.nome)).filter(Boolean), obs: i.obs })) });
+    if (clientes.size >= 200) break;
+  }
+  return { mais: L.length < 5 ? [] : Object.entries(saiu).sort((a, c) => c[1] - a[1]).slice(0, 12).map(([id]) => id), clientes: [...clientes.values()] };
 }
 
 function listaDeEstoque(b, agora) {

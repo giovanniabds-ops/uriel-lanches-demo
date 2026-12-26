@@ -35,6 +35,10 @@ nav button{flex:1;background:none;border:0;color:#fff;padding:0;font-size:14px;m
 nav b{display:inline-block;background:#fff;color:#b3121d;border-radius:9px;min-width:18px;padding:0 4px;margin-left:3px;font-size:13px}nav b:empty{display:none}
 section{display:none;padding:16px 16px 96px;max-width:1240px;margin-inline:auto}
 
+a.bt{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--line);background:var(--bg);color:inherit;border-radius:8px;padding:0 14px;font-weight:700;text-decoration:none;text-align:center}.df a.bt{min-height:52px;flex:1;line-height:1.2}
+.achar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.lin{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;border-bottom:1px solid var(--line)}.lin .it{border:0}.lin .um{margin:6px 0}.um{width:48px;padding:0;font-size:22px;line-height:1}.um.on{font-size:16px}
+.cli{border-bottom:1px solid var(--line);padding:14px 0}.cli p{overflow-wrap:anywhere}.cli .row{margin-top:10px}
 #chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0}#chips button{flex:none}
 .it{width:100%;display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:10px;text-align:left;align-items:start;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:11px 0}
 .it i{font:400 20px/1.1 var(--slab);color:var(--redt)}.it span{font-weight:500;font-size:14px;color:var(--mut);display:block}.it:disabled{opacity:.55;cursor:default}
@@ -75,5 +79,5 @@ dialog{border:0;padding:0;width:min(520px,100%);max-width:100%;max-height:92vh;m
 #app.dentro{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;min-height:100dvh}
 nav{position:static;padding:6px 16px;gap:4px;border-top:1px solid #ffffff33}nav button{flex:0 0 120px}
 section{width:100%;padding:24px}#barra{bottom:0}#recado{bottom:24px}
-#lista{columns:2;column-gap:40px}#lista .it{break-inside:avoid}#lista h3{break-after:avoid}}
+#lista{columns:2;column-gap:40px}#lista .lin{break-inside:avoid}#lista h3{break-after:avoid}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
