@@ -1,0 +1,29 @@
+Sistema de pedidos do Uriel Lanches
+(c) 2026. Todos os direitos reservados aos autores do sistema.
+
+Este código não é livre. Estar visível, na demonstração ou no notebook da loja,
+não dá permissão para copiar, modificar, distribuir, vender ou usar em outro
+negócio. Para isso é preciso autorização por escrito dos autores.
+
+O nome, o emblema e o cardápio são da loja.
+
+Partes feitas por outras pessoas, com as licenças delas:
+  - fontes Alfa Slab One e Barlow: SIL Open Font License (fontes/LICENCAS.txt)
+  - qrcode-generator, (c) 2009 Kazuhiko Arase: MIT (texto abaixo)
+  - koffi: MIT (texto na pasta dele)
+  - SDK da Anthropic: Apache 2.0 (texto na pasta dele)
+
+The MIT License: Permission is hereby granted, free of charge, to any person
+obtaining a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including without
+limitation the rights to use, copy, modify, merge, publish, distribute,
+sublicense, and/or sell copies of the Software, and to permit persons to whom
+the Software is furnished to do so, subject to the following conditions: The
+above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS
+IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE
+AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF
+CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
