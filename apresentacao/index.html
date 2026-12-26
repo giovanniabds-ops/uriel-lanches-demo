@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Uriel Lanches: o sistema do carrinho</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#8e131a">
+<meta name="description" content="Pedido do balcão e do WhatsApp na mesma fila, caixa fechado no fim da noite. Veja e teste no celular.">
+<meta property="og:title" content="Uriel Lanches: o sistema do carrinho">
+<meta property="og:description" content="Pedido do balcão e do WhatsApp na mesma fila, caixa fechado no fim da noite. Veja e teste no celular.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://giovanniabds-ops.github.io/uriel-lanches-demo/apresentacao/">
+<meta property="og:image" content="https://giovanniabds-ops.github.io/uriel-lanches-demo/previa.png">
+<link rel="icon" href="../emblema.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../icone-180.png">
+<style>
+@font-face{font-family:"Alfa Slab One";src:url(../fontes/alfa-slab-one-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Barlow;font-weight:500;src:url(../fontes/barlow-latin-500-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Barlow;font-weight:700;src:url(../fontes/barlow-latin-700-normal.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;--red:#b3121d;--fundo:#7e1018;--yel:#ffd21f;--ink:#26100e;--mut:#6f4a43;--line:#e6cfc0;--soft:#fdf0d5;--slab:"Alfa Slab One",Rockwell,serif}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);font:500 17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.gr{font-family:var(--slab);font-weight:400;line-height:1.06;margin:0;text-wrap:balance}h1{font-size:clamp(34px,5.6vw,60px)}h2{font-size:clamp(27px,3.8vw,42px)}h3{font-size:20px;line-height:1.25;margin:0}p{margin:0;max-width:62ch}
+img{max-width:100%;height:auto;display:block}a{color:inherit}
+:focus-visible{outline:3px solid #1b6fe0;outline-offset:3px}
+.b{padding:clamp(44px,7vw,96px) max(5vw,20px)}.b>*{max-width:1180px;margin-inline:auto}
+.verm{background:repeating-linear-gradient(180deg,#5a0b10 0 2px,transparent 2px 58px),repeating-linear-gradient(180deg,#86121a 0 58px,#93161f 58px 116px,#7e1018 116px 174px);color:#fff}
+.bt{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 24px;border-radius:10px;font-weight:700;font-size:18px;text-decoration:none;background:var(--yel);color:var(--ink)}.bt.dois{background:none;color:#fff;box-shadow:inset 0 0 0 2px #ffffffa0}
+.botoes{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.capa{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(24px,5vw,72px);align-items:center;padding-bottom:0}.capa .marca{width:clamp(92px,12vw,140px);margin-bottom:24px}.capa p{font-size:clamp(18px,2vw,21px);margin-top:18px;max-width:34ch}.capa small{display:block;margin-top:16px;font-size:15px;opacity:.9}
+.capa>div:first-child{padding-bottom:clamp(44px,7vw,96px)}
+.fone{border:9px solid #1a0908;border-bottom-width:9px;border-radius:34px;overflow:hidden;background:#1a0908;box-shadow:0 18px 40px #0000004d}.fone img{border-radius:25px;width:100%}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-self:end;height:clamp(380px,52vw,600px);overflow:hidden}.par .fone{border-radius:34px 34px 0 0;border-bottom:0;align-self:start}.par .fone:first-child{margin-top:64px}.par img{border-radius:25px 25px 0 0}
+.noite{display:grid;gap:clamp(48px,7vw,88px);margin-top:clamp(32px,5vw,56px)}
+.hora{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(24px,6vw,88px);align-items:center}.hora:nth-child(even){grid-template-columns:minmax(0,1fr) minmax(0,300px)}.hora:nth-child(even) .fone{order:2}
+.hora .gr{color:var(--red);font-size:clamp(40px,6vw,68px)}.hora h3{font-size:clamp(22px,2.6vw,28px);margin:6px 0 12px}.hora ul{margin:16px 0 0;padding:0;list-style:none;max-width:58ch}.hora li{padding:10px 0;border-top:1px solid var(--line)}
+.quem{display:grid;grid-template-columns:repeat(4,1fr);margin-top:36px;border-top:3px solid var(--ink)}.quem div{padding:22px 22px 8px 0}.quem div+div{padding-left:22px;border-left:1px solid #dcc08a}.quem p{margin-top:8px}
+.creme{background:var(--soft)}
+.conta{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,6vw,88px);align-items:center}
+label{display:block;font-weight:700;margin-top:22px}label output{float:right;font-variant-numeric:tabular-nums}input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--yel)}
+.resultado .gr{font-size:clamp(46px,8vw,92px);color:var(--yel);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.pronto{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(24px,4vw,56px);margin-top:36px}.pronto ul,.passos{margin:14px 0 0;padding:0;list-style:none}.pronto li{padding:11px 0;border-top:1px solid var(--line)}.pronto h3{font-size:22px}
+.custo{width:100%;border-collapse:collapse;margin-top:28px}.custo td{padding:16px 16px 16px 0;border-top:1px solid #dcc08a;vertical-align:top}.custo td:first-child{font-weight:700;width:30%}
+.passos{counter-reset:p;display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:36px}.passos li{border-top:3px solid var(--yel);padding-top:16px}.passos p{margin-top:8px}
+footer{background:var(--ink);color:#fff;padding:28px max(5vw,20px);font-size:15px}footer p{max-width:1180px;margin:auto}
+@media(max-width:860px){.capa,.conta{grid-template-columns:1fr}.capa>div:first-child{padding-bottom:0}.par{height:auto;max-height:430px;max-width:440px;margin-inline:auto}.quem,.passos{grid-template-columns:1fr 1fr}.quem div:nth-child(3){padding-left:0;border-left:0}.pronto{grid-template-columns:1fr}}
+@media(max-width:640px){.hora,.hora:nth-child(even){grid-template-columns:1fr}.hora .fone,.hora:nth-child(even) .fone{order:2;max-width:270px;margin-inline:auto}.passos{grid-template-columns:1fr}.fone{border-width:7px}.par{gap:10px}.custo td{display:block;padding:14px 0 0;border:0}.custo td:first-child{width:auto;border-top:1px solid #dcc08a}.custo td+td{padding:2px 0 14px}.botoes .bt{flex:1 1 100%}}
+@media(max-width:480px){.quem{grid-template-columns:1fr}.quem div,.quem div+div{padding:16px 0;border-left:0;border-top:1px solid #dcc08a}.quem div:first-child{border-top:0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<header class="b verm"><div class="capa">
+  <div><img class="marca" src="../emblema.svg" width="186" height="214" alt="Uriel Lanches e Cachorro Quente">
+    <h1>Danilo, você cuida do lanche. O sistema cuida do resto.</h1>
+    <p>Pedido do balcão e do WhatsApp na mesma fila, comanda na chapa, caixa e compras prontos no fim da noite.</p>
+    <div class="botoes"><a class="bt testa" href="../">Testar no celular</a><a class="bt dois" href="#noite">Ver uma noite com ele</a></div>
+    <small class="prazo">O teste fica no ar até 28/12, com o seu cardápio e pedidos de exemplo.</small></div>
+  <div class="par"><div class="fone"><img src="pedir.jpg" width="720" height="1480" alt="Tela de anotar pedido, com os lanches do cardápio do Uriel"></div><div class="fone"><img src="resumo.jpg" width="720" height="1480" alt="Conversa de WhatsApp em que o atendimento automático monta o pedido e pede a confirmação do cliente"></div></div>
+</div></header>
+<main>
+<section class="b" id="noite"><div><h2>Uma noite no carrinho</h2></div><div class="noite">
+  <article class="hora"><div class="fone"><img loading="lazy" src="conversa.jpg" width="720" height="1480" alt="Pedido montado na conversa, com itens e total"></div><div><p class="gr">19h</p><h3>O WhatsApp chama e ninguém precisa largar a chapa</h3><p>A inteligência artificial conversa com o cliente, anota o pedido, faz a conta pelo seu cardápio e pede a confirmação.</p><ul><li>Vale para os dois números do carrinho.</li><li>O pedido confirmado aparece para a equipe, que manda para a chapa com um toque.</li><li>Pergunta difícil, reclamação ou "quero falar com uma pessoa": ela chama alguém, e o celular avisa.</li></ul></div></article>
+  <article class="hora"><div class="fone"><img loading="lazy" src="ditar.jpg" width="720" height="1480" alt="Pedido escrito do jeito que o cliente falou, pronto para virar comanda"></div><div><p class="gr">20h</p><h3>Fila no balcão: fale o pedido e confira</h3><p>"Dois x-bacon sem tomate, uma coca lata, mesa 4." O atendente dita ou cola, o sistema monta e mostra o que ficou em dúvida.</p><ul><li>Os mais pedidos entram com um toque.</li><li>Cliente que volta: repete o último pedido.</li><li>Conta da mesa, conta dividida e QR do Pix já com o valor.</li></ul></div></article>
+  <article class="hora"><div class="fone"><img loading="lazy" src="fila.jpg" width="720" height="1480" alt="Fila da chapa, com o total de cada lanche para fazer agora"></div><div><p class="gr">21h</p><h3>A chapa vê quantos fazer, na ordem certa</h3><p>Letra grande, tempo de cada pedido e o total de cada lanche no topo. "Sem tomate" não se perde no papel.</p><ul><li>Marcou pronto: o cliente do WhatsApp recebe o aviso.</li><li>Acabou o bacon: um toque tira do cardápio de todos os celulares.</li><li>Entrega: taxa pelo bairro e acerto com o motoboy.</li></ul></div></article>
+  <article class="hora"><div class="fone"><img loading="lazy" src="caixa.jpg" width="720" height="1480" alt="Caixa do dia, com vendas por forma de pagamento, gastos e dinheiro da gaveta"></div><div><p class="gr">Meia-noite</p><h3>O caixa já está feito</h3><p>Quanto vendeu, em que forma de pagamento, quanto gastou e quanto tem de estar na gaveta.</p><ul><li>Lista de compras pronta, com base no que costuma sair naquele dia da semana.</li><li>Quanto custa e quanto sobra em cada lanche.</li><li>Perda anotada em dois toques: o que queimou, caiu ou venceu.</li></ul></div></article>
+</div></section>
+<section class="b creme"><div><h2>O que muda para cada um</h2></div><div class="quem">
+  <div><h3>Você</h3><p>Vê a noite inteira no celular, sem somar papel de madrugada nem fazer lista de cabeça.</p></div>
+  <div><h3>Quem atende</h3><p>Não copia pedido à mão nem grita para a chapa. O preço sai certo.</p></div>
+  <div><h3>Quem faz</h3><p>Uma fila só, em ordem, com o que tirar e o que pôr em destaque.</p></div>
+  <div><h3>O cliente</h3><p>É respondido na hora, sabe o total antes de confirmar e é avisado quando fica pronto.</p></div>
+</div></section>
+<section class="b verm"><div class="conta">
+  <div><h2>Faça a sua conta</h2><p style="margin-top:14px">Pense no cliente que chamou no WhatsApp e desistiu, ou que viu a fila e foi embora. Mexa nos números.</p>
+    <label for="c-n">Pedidos perdidos por noite<output id="o-n"></output></label><input type="range" id="c-n" min="0" max="15" value="2">
+    <label for="c-v">Valor de um pedido<output id="o-v"></output></label><input type="range" id="c-v" min="15" max="120" step="5" value="40">
+    <label for="c-d">Noites abertas no mês<output id="o-d"></output></label><input type="range" id="c-d" min="8" max="31" value="24"></div>
+  <div class="resultado" aria-live="polite"><p>Deixa de vender por mês</p><p class="gr" id="o-t">R$ 1.920</p><p style="margin-top:12px">É venda, não lucro. Os números do começo são só exemplo: quem sabe os seus é você.</p></div>
+</div></section>
+<section class="b"><div><h2>Onde estamos</h2><p style="margin-top:12px">Sem promessa no escuro: o que já dá para testar, o que depende de conta no seu nome e o que ainda falta.</p></div><div class="pronto">
+  <div><h3>Pronto, teste hoje</h3><ul><li>Pedidos, fila da chapa e tela de senhas</li><li>Caixa, Pix com valor, conta dividida e motoboy</li><li>Compras, custo por lanche e perdas</li><li>Seu cardápio impresso inteiro, com os números</li><li>Funciona no Wi-Fi do carrinho mesmo se a internet cair</li></ul></div>
+  <div><h3>Pronto, falta ligar</h3><ul><li>Atendimento com IA nos dois WhatsApps: precisa das contas no seu nome. No teste, a conversa é de exemplo</li><li>Comanda na impressora: feita para a sua Bematech, falta sair o primeiro papel nela</li></ul></div>
+  <div><h3>Próxima etapa</h3><ul><li>Pedidos do iFood e do B2 na mesma fila: depende da liberação das duas empresas. Até lá, eles seguem imprimindo como hoje</li><li>Ver o carrinho de casa</li></ul></div>
+</div></section>
+<section class="b creme"><div><h2>O que se paga por fora</h2><p style="margin-top:12px">Direto às empresas, em contas suas, com limite que você define.</p>
+  <table class="custo"><tr><td>Inteligência artificial</td><td>Paga pelo uso, com crédito comprado antes. O sistema tem um limite por dia e para sozinho ao chegar nele.</td></tr><tr><td>WhatsApp oficial</td><td>1.000 respostas grátis por mês em cada número. Depois, US$ 0,0068 por mensagem no Brasil (tabela da Meta em dezembro de 2026).</td></tr><tr><td>Ponte com a internet</td><td>Pelos nossos cálculos, cabe no plano grátis da Cloudflare.</td></tr><tr><td>Aparelhos</td><td>O notebook, a impressora e os celulares que você já tem.</td></tr></table></div></section>
+<section class="b verm"><div><h2>Como a gente entrega</h2></div><div><ol class="passos"><li><h3>Você testa</h3><p>Mexa à vontade no celular. Nada é cobrado nem impresso de verdade.</p></li><li><h3>Instalamos no carrinho</h3><p>Notebook, celulares e a primeira comanda na sua impressora.</p></li><li><h3>Uma noite juntos</h3><p>A equipe usa com a gente do lado, e ajustamos o que atrapalhar.</p></li><li><h3>Ligamos o WhatsApp</h3><p>Primeiro num número de teste. Depois um número por vez, quando você disser.</p></li></ol>
+  <div class="botoes"><a class="bt testa" href="../">Testar agora</a></div></div></section>
+</main>
+<footer><p>Feito para o Uriel Lanches e Cachorro Quente. As telas são do sistema real, com pedidos e clientes de exemplo.</p></footer>
+<script>
+{ const $ = i => document.getElementById(i), r = n => 'R$ ' + n.toLocaleString('pt-BR');
+  const faz = () => { const n = +$('c-n').value, v = +$('c-v').value, d = +$('c-d').value; $('o-n').textContent = n; $('o-v').textContent = r(v); $('o-d').textContent = d; $('o-t').textContent = r(n * v * d); };
+  for (const i of ['c-n', 'c-v', 'c-d']) $(i).addEventListener('input', faz); faz();
+  if (Date.now() > Date.parse('2026-12-28T23:59:59-04:00')) { for (const a of document.querySelectorAll('.testa')) a.remove(); document.querySelector('.prazo').textContent = 'O período de teste terminou. Fale com a gente para abrir de novo.'; }
+}
+</script></body></html>

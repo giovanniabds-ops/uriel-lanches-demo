@@ -59,8 +59,8 @@ export class FilaDeImpressao {
       // A chapa seguiu pela tela enquanto faltava papel: o que já foi embora não vira comanda nova.
       if (t.tipo === 'comanda' && ['saiu', 'entregue', 'cancelado'].includes(p?.situacao)) { this.#muda(t, { estado: 'desistiu', pulou: p.situacao !== 'cancelado', motivo: 'O pedido já tinha saído' }); continue; }
       if (agora - t.em > VELHO) { this.#duvida(t, 'Ficou horas esperando a impressora'); continue; }
-      const via = t.tipo === 'comanda' && p?.situacao === 'pronto' ? 'pronto' : t.tipo, loja = this.b.ler('config', 'loja').nome;
-      const linhas = t.tipo === 'teste' ? linhasDeTeste(agora, { impressora: cfg.nome, modo: MODOS[cfg.modo].nome, loja }) : linhasDoPedido(p, { via, loja });
+      const via = t.tipo === 'comanda' && p?.situacao === 'pronto' ? 'pronto' : t.tipo, { nome: loja, frase } = this.b.ler('config', 'loja');
+      const linhas = t.tipo === 'teste' ? linhasDeTeste(agora, { impressora: cfg.nome, modo: MODOS[cfg.modo].nome, loja }) : linhasDoPedido(p, { via, loja, frase });
       const bytes = paraBytes(linhas, cfg), envio = this.#muda(t, { estado: 'enviando', impressora: cfg.nome, titulo: `Uriel Lanches ${t.id}${p ? ` pedido ${p.num}` : ' teste'}`, motivo: '', visto: '', enviadoEm: agora });
       try {
         const { trabalho } = this.imp.enviar(cfg.nome, bytes, envio.titulo);

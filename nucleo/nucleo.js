@@ -3,28 +3,22 @@ import { Aviso, diaDeTrabalho, reais, chave } from './util.js';
 import { ingredientes, consumo, itensDeEstoque } from './receita.js';
 import { MODOS } from './bytes.js';
 import { numeroZap } from './whatsapp.js';
+import { COMANDOS_ATENDIMENTO, pedidoAceito, esperaPedido, etapaMudou, verConversas, faxinaConversas, configAtendimento } from './atendimento.js';
+import { COMANDOS_CUSTOS, custoDoLanche, costumaSair, perdasDoDia } from './custos.js';
+import { texto, inteiro, um, achar, id, proximo } from './campos.js';
+import { PAGAMENTOS, COMANDOS_DE_DINHEIRO, lancar, devolver, aoAndar, falta, recebido, porForma, listar, acertos, cadastros, semDinheiro, limparRecebimentos } from './dinheiro.js';
+export { PAGAMENTOS };
+import { COZINHA, conferirFalta, porqueEsgotado, visaoCozinha, faxinaCozinha } from './cozinha.js';
+export { espera } from './cozinha.js';
 
 export const FUNCOES = { dono: 'Dono', atendente: 'Atendente', chapa: 'Chapa' };
 export const CANAIS = ['Balcão', 'WhatsApp', 'B2'];
 export const TIPOS = ['mesa', 'retirada', 'entrega'];
-export const PAGAMENTOS = ['Pix', 'Dinheiro', 'Cartão', 'Vale-refeição'];
 const ABERTOS = ['novo', 'pronto', 'saiu'];
 const PASSOS = { novo: ['pronto'], pronto: ['saiu', 'entregue', 'novo'], saiu: ['entregue', 'pronto'], entregue: ['pronto', 'saiu'], cancelado: [] };
 const H = 3600e3;
 
-const texto = (v, max, nome, obrigatorio) => {
-  const s = String(v ?? '').replace(/\s+/g, ' ').trim();
-  if (obrigatorio && !s) throw new Aviso(obrigatorio);
-  if (s.length > max) throw new Aviso(`${nome}: use até ${max} letras.`);
-  return s;
-};
-const inteiro = (v, min, max, erro) => { if (!Number.isInteger(v) || v < min || v > max) throw new Aviso(erro); return v; };
-const um = (v, lista, erro) => { if (!lista.includes(v)) throw new Aviso(erro); return v; };
-const achar = (b, c, id, erro) => b.ler(c, String(id)) ?? (() => { throw new Aviso(erro); })();
-const dinheiro = (b, p, tipo, valor, quem, agora, dia = diaDeTrabalho(agora)) => { // livro do dinheiro: cada entrada ou devolução vale no dia em que aconteceu
-  const n = proximo(b, 'dinheiro');
-  b.gravar('dinheiro', { id: 'd' + n, em: agora, dia, pedido: p.id, num: p.num, tipo, forma: p.pagamento, valor, quem });
-};
+const dinheiro = (b, p, tipo, valor, quem, agora, dia) => lancar(b, p, tipo, p.pagamento, valor, quem, agora, dia);
 const DUVIDOSOS = ['aguardando', 'conferir'];
 export const acabou = (x, agora) => !!x.esgotado && x.esgotado === diaDeTrabalho(agora); // "esgotado" guarda o dia: volta sozinho no dia seguinte
 // Marca curta do conteúdo que o celular mandou, para saber se um reenvio é o mesmo pedido ou um pedido mudado.
@@ -35,7 +29,6 @@ function marca(d) {
   for (let i = 0; i < s.length; i++) { const x = s.charCodeAt(i); a = Math.imul(a ^ x, 2654435761); c = Math.imul(c ^ x, 1597334677); }
   return (a >>> 0).toString(36) + (c >>> 0).toString(36);
 }
-const id = v => { if (typeof v !== 'string' || !/^[\w-]{6,64}$/.test(v)) throw new Aviso('Pedido sem identificação. Atualize a página.'); return v; };
 
 export const lojaPadrao = () => ({ id: 'loja', nome: 'Uriel Lanches', impressora: { nome: '', modo: 'bema', colunas: 48, acentos: false, vias: 1, testada: false } });
 
@@ -53,8 +46,6 @@ export function semear(b, cardapio) {
     cardapio.adicionais.forEach((a, ordem) => b.gravar('adicionais', { id: chave(a.nome), nome: a.nome, preco: a.preco, ordem, esgotado: '', ativo: true }));
   });
 }
-
-const proximo = (b, qual) => b.gravar('contador', { id: qual, n: (b.ler('contador', qual)?.n ?? 0) + 1 }).n;
 
 function imprimir(b, pedido, tipo, agora) {
   const vias = tipo === 'comanda' ? b.ler('config', 'loja').impressora.vias : 1;
@@ -79,6 +70,7 @@ function salvarPedido(b, dados, quem, agora, comComanda = true) {
 }
 
 const COMANDOS = {
+  ...COMANDOS_ATENDIMENTO, ...COMANDOS_CUSTOS,
   // O preço vem sempre do cardápio guardado aqui, nunca do celular.
   criarPedido: { quem: ['dono', 'atendente'], faz(b, d, u, agora) {
     const repetido = b.ler('pedidos', id(d.id));
@@ -87,12 +79,14 @@ const COMANDOS = {
       if (repetido.marca && (repetido.marca !== marca(d) || (d.totalVisto != null && d.totalVisto !== repetido.total))) throw new Aviso(`O pedido ${repetido.num} já tinha ido para a chapa antes da sua última mudança.`, 'jaentrou');
       return repetido;
     }
+    if (d.conversa && !esperaPedido(b, d)) throw new Aviso('Outra pessoa já resolveu esse pedido na conversa.', 'mudou');
     if (!Array.isArray(d.itens) || !d.itens.length) throw new Aviso('O pedido está vazio.');
     if (d.itens.length > 60) throw new Aviso('Pedido grande demais. Divida em dois.');
     const gasto = {}, adicionais = new Map(b.todos('adicionais').map(a => [a.id, a]));
     const itens = d.itens.map(i => {
       const p = achar(b, 'produtos', i.produto, 'Um lanche do pedido saiu do cardápio.');
       if (!p.ativo || acabou(p, agora)) throw new Aviso(`${p.nome} está esgotado. Tire do pedido para mandar.`, 'esgotado');
+      conferirFalta(b, p, i, agora);
       const pode = ingredientes(p.descricao).slice(1).map(x => x.nome);
       const item = {
         produto: p.id, numero: p.numero, nome: p.nome, artesanal: p.artesanal, preco: p.preco,
@@ -101,6 +95,7 @@ const COMANDOS = {
         mais: p.bebida ? [] : [...new Set(i.mais ?? [])].map(a => { const x = adicionais.get(a); if (!x || x.ativo === false) throw new Aviso('Um adicional do pedido saiu do cardápio.'); if (acabou(x, agora)) throw new Aviso(`O adicional ${x.nome} está esgotado. Tire do pedido para mandar.`, 'esgotado'); return { nome: x.nome, preco: x.preco }; }),
         obs: texto(i.obs, 120, 'Observação'),
       };
+      const porFalta = (i.auto ?? []).filter(s => item.sem.includes(s)); if (porFalta.length) item.porFalta = porFalta; // saiu sem porque tinha acabado: ao repetir o pedido outro dia, volta completo
       for (const [k, n] of Object.entries(consumo(p, item))) gasto[k] = (gasto[k] ?? 0) + n;
       return item;
     });
@@ -112,11 +107,13 @@ const COMANDOS = {
     const pagamento = d.pagamento ? um(d.pagamento, PAGAMENTOS, 'Escolha a forma de pagamento.') : '';
     const pago = !!d.pago; if (pago && !pagamento) throw new Aviso('Escolha a forma de pagamento.');
     const trocoPara = pagamento === 'Dinheiro' && !pago && d.trocoPara ? inteiro(d.trocoPara, total, 100000, `O troco é para quanto? Precisa ser mais que ${reais(total)}.`) : null;
-    return salvarPedido(b, {
-      id: d.id, canal: um(d.canal ?? 'Balcão', CANAIS, 'Escolha de onde veio o pedido.'), tipo, quem, itens, gasto, taxa, total, pagamento, pago, trocoPara,
+    const novo = salvarPedido(b, {
+      id: d.id, conversa: d.conversa ? String(d.conversa) : undefined, canal: um(d.canal ?? 'Balcão', CANAIS, 'Escolha de onde veio o pedido.'), tipo, quem, itens, gasto, taxa, total, pagamento, pago, trocoPara,
       pagoEm: pago ? agora : null, atendente: u.nome, marca: marca(d), jaImpresso: !!d.jaImpresso,
       endereco: entrega ? texto(d.endereco, 160, 'Endereço', 'Diga o endereço da entrega.') : '', telefone: tipo === 'mesa' ? '' : texto(d.telefone, 20, 'Telefone'),
     }, u.nome, agora, !d.jaImpresso); // o programa do B2 já imprime a comanda dele
+    if (novo.conversa) pedidoAceito(b, novo, agora);
+    return novo;
   } },
 
   // Porta de entrada das integrações (iFood, B2). O número do pedido lá fora garante que ele entra uma vez só.
@@ -143,7 +140,7 @@ const COMANDOS = {
     if (!PASSOS[p.situacao].includes(d.para) || (d.para === 'saiu' && p.tipo !== 'entrega')) throw new Aviso('Esse passo não vale para este pedido.');
     // Marcaram como entregue por engano enquanto faltava papel, e a comanda foi pulada: ao desfazer, ela volta para a fila.
     if (['novo', 'pronto'].includes(d.para)) for (const t of b.todos('trabalhos')) if (t.pedido === p.id && t.pulou) b.gravar('trabalhos', { ...t, estado: 'aguardando', pulou: false, motivo: '', proxima: 0, em: agora });
-    return b.gravar('pedidos', { ...p, situacao: d.para, historico: [...p.historico, { em: agora, quem: u.nome, situacao: d.para }] });
+    return etapaMudou(b, b.gravar('pedidos', { ...aoAndar(b, p, d, u.nome, agora), situacao: d.para, historico: [...p.historico, { em: agora, quem: u.nome, situacao: d.para }] }), agora);
   } },
   // Alguém abriu o WhatsApp para avisar o cliente desta etapa: os outros celulares veem e não avisam de novo.
   avisou: { quem: ['dono', 'atendente'], faz(b, d) { const p = achar(b, 'pedidos', d.id, 'Pedido não encontrado.'); return d.de !== p.situacao || p.avisado === p.situacao ? p : /* se a etapa mudou, o texto era da anterior */ b.gravar('pedidos', { ...p, avisado: p.situacao }); } },
@@ -157,24 +154,12 @@ const COMANDOS = {
     // Se a comanda ainda não foi para o papel, tira da fila; se já foi (ou se há dúvida), avisa a chapa com um aviso de cancelado.
     const papeis = b.todos('trabalhos').filter(t => t.pedido === p.id), jaFoi = p.jaImpresso || papeis.some(t => !['aguardando', 'desistiu'].includes(t.estado));
     papeis.filter(t => DUVIDOSOS.includes(t.estado)).forEach(t => b.gravar('trabalhos', { ...t, estado: 'desistiu', motivo: 'Pedido cancelado' }));
-    if (p.pago) dinheiro(b, p, 'devolveu', -p.total, u.nome, agora);
+    devolver(b, p, u.nome, agora);
     const novo = b.gravar('pedidos', { ...p, situacao: 'cancelado', motivo, canceladoEm: agora, canceladoPor: u.nome, estava: p.situacao, historico: [...p.historico, { em: agora, quem: u.nome, situacao: 'cancelado' }] });
     if (jaFoi && ['novo', 'pronto'].includes(p.situacao)) imprimir(b, novo, 'cancelamento', agora);
-    return novo;
+    return etapaMudou(b, novo, agora);
   } },
-  receber: { quem: ['dono', 'atendente'], faz(b, d, u, agora) {
-    const p = achar(b, 'pedidos', d.id, 'Pedido não encontrado.');
-    if (p.situacao === 'cancelado') throw new Aviso('Esse pedido foi cancelado.');
-    if (p.pago) throw new Aviso(`O pedido ${p.num} já foi recebido (${p.pagamento}).`, 'mudou');
-    const n = b.gravar('pedidos', { ...p, pago: true, pagamento: um(d.pagamento, PAGAMENTOS, 'Escolha a forma de pagamento.'), pagoEm: agora, recebidoPor: u.nome });
-    dinheiro(b, n, 'recebeu', n.total, u.nome, agora); return n;
-  } },
-  desfazerRecebimento: { quem: ['dono'], faz(b, d, u, agora) {
-    const p = achar(b, 'pedidos', d.id, 'Pedido não encontrado.');
-    if (!p.pago || p.idExterno || p.situacao === 'cancelado') throw new Aviso('Esse recebimento não pode ser desfeito aqui.');
-    dinheiro(b, p, 'desfez', -p.total, u.nome, agora, diaDeTrabalho(p.pagoEm)); // foi engano: corrige o dia em que foi lançado
-    return b.gravar('pedidos', { ...p, pago: false, pagoEm: null, recebidoPor: null });
-  } },
+  ...COMANDOS_DE_DINHEIRO, // receber, desfazer, conta da mesa, bairros e motoboys: ver dinheiro.js
   reimprimir: { quem: ['dono', 'atendente', 'chapa'], faz(b, d, u, agora) {
     const p = achar(b, 'pedidos', d.id, 'Pedido não encontrado.');
     if (b.todos('trabalhos').some(t => t.pedido === p.id && ['aguardando', 'enviando'].includes(t.estado))) throw new Aviso('A comanda desse pedido já está na fila da impressora.');
@@ -219,7 +204,8 @@ const COMANDOS = {
   apagarGasto: { quem: ['dono'], faz(b, d) { b.apagar('gastos', String(d.id)); } },
 
   marcarEsgotado: { quem: ['dono', 'atendente', 'chapa'], faz(b, d, u, agora) {
-    const c = d.adicional ? 'adicionais' : 'produtos';
+    const c = d.adicional ? 'adicionais' : 'produtos', x = achar(b, c, d.id, 'Item não encontrado.'), falta = d.esgotado || acabou(x, agora) ? [] : porqueEsgotado(b, x, d.adicional, agora);
+    if (falta.length) throw new Aviso(`${x.nome} está esgotado porque acabou ${falta.join(', ')}. Se já tem de novo, vá em Fila, "Acabou algo?", e toque em Voltou.`);
     return b.gravar(c, { ...achar(b, c, d.id, 'Item não encontrado.'), esgotado: d.esgotado ? diaDeTrabalho(agora) : '' });
   } },
   // Item novo traz um id do celular em "novo": tocar duas vezes em Salvar não cria dois.
@@ -250,6 +236,7 @@ const COMANDOS = {
 };
 const somar = itens => itens.reduce((s, i) => s + i.qtd * (i.preco + i.mais.reduce((a, m) => a + m.preco, 0)), 0);
 
+Object.assign(COMANDOS, COZINHA);
 export function executar(b, usuario, comando, dados = {}, agora = Date.now()) {
   const c = Object.hasOwn(COMANDOS, comando) ? COMANDOS[comando] : null;
   if (!c) throw new Aviso('Comando desconhecido.');
@@ -263,10 +250,10 @@ export function visao(b, u, agora = Date.now()) {
   const recebidoHoje = p => p.pagoEm > agora - 25 * H && diaDeTrabalho(p.pagoEm) === dia; // fiado de outro dia: fica à vista para poder desfazer
   const semPreco = ({ preco, ...x }) => x, vende = x => { const y = { ...x, esgotado: acabou(x, agora) }; return chapa ? semPreco(y) : y; };
   const pedidos = b.todos('pedidos').filter(p => p.dia === dia || ABERTOS.includes(p.situacao) || (!chapa && p.situacao !== 'cancelado' && (!p.pago || recebidoHoje(p)))).sort((a, c) => a.em - c.em)
-    .map(({ gasto, historico, marca, ...p }) => chapa ? { ...p, endereco: '', telefone: '', total: null, taxa: 0, trocoPara: null, pagamento: '', pago: null, itens: p.itens.map(i => ({ ...semPreco(i), mais: i.mais.map(semPreco) })) } : p);
+    .map(({ gasto, historico, marca, ...p }) => chapa ? { ...semDinheiro(p), conversa: undefined, endereco: '', telefone: '', total: null, taxa: 0, trocoPara: null, pagamento: '', pago: null, itens: p.itens.map(i => ({ ...semPreco(i), mais: i.mais.map(semPreco) })) } : p);
   const loja = b.ler('config', 'loja');
   const v = {
-    agora, dia, loja: { nome: loja.nome }, usuario: u, pedidos,
+    agora, dia, loja: { nome: loja.nome }, usuario: u, pedidos, ...cadastros(b, chapa),
     produtos: b.todos('produtos').filter(p => p.ativo || dono).sort((a, c) => a.ordem - c.ordem).map(vende),
     adicionais: b.todos('adicionais').filter(a => a.ativo !== false || dono).sort((a, c) => a.ordem - c.ordem).map(vende),
     impressao: {
@@ -274,11 +261,14 @@ export function visao(b, u, agora = Date.now()) {
       fila: b.todos('trabalhos').filter(t => ['aguardando', 'enviando', 'no_windows', 'conferir'].includes(t.estado)).sort((a, c) => a.n - c.n),
     },
   };
+  if (!chapa) v.conversas = verConversas(b);
   if (dono) Object.assign(v, {
+    atendimento: configAtendimento(b), costuma: costumaSair(b, agora), perdas: perdasDoDia(b, dia),
+    produtos: v.produtos.map(p => { const c = custoDoLanche(b, p); return { ...p, custo: c.custo, faltaCusto: c.falta.length }; }),
     impressora: loja.impressora,
     gastos: b.todos('gastos').filter(g => g.dia === dia), estoque: listaDeEstoque(b, agora),
   });
-  return v;
+  return visaoCozinha(b, v, agora);
 }
 
 // Atalhos para anotar mais rápido: o que mais sai e o último pedido de cada cliente. Olha 30 dias, e só o que a faxina ainda não apagou.
@@ -291,18 +281,18 @@ export function atalhos(b, u, agora = Date.now()) {
     if (p.tipo === 'mesa' || p.idExterno || !p.quem) continue; // mesa não é cliente; iFood repete pelo iFood
     const quem = numeroZap(p.telefone) || chave(p.quem + ' ' + p.endereco); if (clientes.has(quem)) continue;
     clientes.set(quem, { id: p.id, em: p.em, dia: p.dia, quem: p.quem, tipo: p.tipo, canal: p.canal, telefone: p.telefone, endereco: p.endereco, taxa: p.taxa,
-      itens: p.itens.map(i => ({ produto: i.produto, nome: i.nome, qtd: i.qtd, sem: i.sem, mais: i.mais.map(a => adicional.get(a.nome)).filter(Boolean), sumiu: i.mais.map(a => a.nome).filter(n => !adicional.has(n)), obs: i.obs })) });
+      itens: p.itens.map(i => ({ produto: i.produto, nome: i.nome, qtd: i.qtd, sem: i.sem.filter(s => !i.porFalta?.includes(s)), mais: i.mais.map(a => adicional.get(a.nome)).filter(Boolean), sumiu: i.mais.map(a => a.nome).filter(n => !adicional.has(n)), obs: i.obs })) });
     if (clientes.size >= 200) break;
   }
   return { mais: L.length < 5 ? [] : Object.entries(saiu).sort((a, c) => c[1] - a[1]).slice(0, 12).map(([id]) => id), clientes: [...clientes.values()] };
 }
 
 function listaDeEstoque(b, agora) {
-  const saiu = {};
+  const saiu = {}, costuma = costumaSair(b, agora).media;
   for (const p of b.todos('pedidos')) if (p.em > agora - 24 * H && p.situacao !== 'cancelado') for (const [k, n] of Object.entries(p.gasto)) saiu[k] = (saiu[k] ?? 0) + n;
   return itensDeEstoque(b.todos('produtos').filter(p => p.ativo), b.todos('adicionais').filter(a => a.ativo !== false)).map(i => {
     const e = b.ler('estoque', i.id);
-    return { ...i, qtd: e?.qtd ?? null, min: e?.min ?? null, saiu: saiu[i.id] ?? 0, falta: e?.qtd != null && e.qtd <= (e.min ?? 0) };
+    return { ...i, qtd: e?.qtd ?? null, min: e?.min ?? null, paguei: e?.paguei ?? null, rende: e?.rende ?? null, costuma: costuma[i.id] ?? 0, saiu: saiu[i.id] ?? 0, falta: e?.qtd != null && e.qtd <= (e.min ?? 0) };
   }).sort((a, c) => c.saiu - a.saiu || a.nome.localeCompare(c.nome, 'pt-BR'));
 }
 
@@ -319,18 +309,19 @@ export function caixa(b, u, dia) {
   // A gaveta conta o dinheiro no dia em que ele entrou ou saiu, mesmo que o pedido seja de outro dia.
   const livro = b.todos('dinheiro').filter(x => x.dia === dia && x.forma === 'Dinheiro'), soma = l => l.reduce((s, x) => s + x.valor, 0);
   const deHoje = new Set(L.map(p => p.id));
-  g.devolvido = -soma(livro.filter(x => x.tipo === 'devolveu')); g.entrou = soma(livro) + g.devolvido;
-  g.deOutroDia = soma(livro.filter(x => x.tipo !== 'devolveu' && !deHoje.has(x.pedido)));
+  const doMotoboy = x => ['levou', 'trouxe'].includes(x.tipo);
+  g.comMotoboy = -soma(livro.filter(doMotoboy)); g.devolvido = -soma(livro.filter(x => x.tipo === 'devolveu')); g.entrou = soma(livro) + g.devolvido + g.comMotoboy;
+  g.deOutroDia = soma(livro.filter(x => x.tipo !== 'devolveu' && !doMotoboy(x) && !deHoje.has(x.pedido)));
   g.saiu = gastos.filter(x => x.gaveta).reduce((s, x) => s + x.valor, 0);
-  g.esperado = g.troco + g.entrou - g.devolvido - g.saiu; g.diferenca = g.contado == null ? null : g.contado - g.esperado;
+  g.esperado = g.troco + g.entrou - g.devolvido - g.saiu - g.comMotoboy; g.diferenca = g.contado == null ? null : g.contado - g.esperado;
   return {
     gaveta: g,
     dia, vendas, gasto, sobra: vendas - gasto, pedidos: vale.length, gastos,
     // Quem cancelou, quanto valia e se já tinha sido pago: aparece no dia do cancelamento.
     cancelados: b.todos('pedidos').filter(p => p.canceladoEm && diaDeTrabalho(p.canceladoEm) === dia).sort((a, c) => a.canceladoEm - c.canceladoEm)
-      .map(p => ({ id: p.id, num: p.num, dia: p.dia, quem: p.quem, total: p.total, motivo: p.motivo, por: p.canceladoPor, em: p.canceladoEm, estava: p.estava, pago: p.pago ? p.pagamento : '' })),
-    aReceber: vale.filter(p => !p.pago).reduce((s, p) => s + p.total, 0),
-    porCanal: somaPor(vale, p => p.canal, p => p.total), porPagamento: somaPor(vale.filter(p => p.pago), p => p.pagamento, p => p.total),
+      .map(p => ({ id: p.id, num: p.num, dia: p.dia, quem: p.quem, total: p.total, motivo: p.motivo, por: p.canceladoPor, em: p.canceladoEm, estava: p.estava, pago: listar(porForma(p).map(x => x[0])), recebido: recebido(p) })),
+    aReceber: vale.reduce((s, p) => s + falta(p), 0),
+    porCanal: somaPor(vale, p => p.canal, p => p.total), porPagamento: somaPor(vale.flatMap(porForma), x => x[0], x => x[1]), motoboys: acertos(b.todos('pedidos'), dia),
     maisVendidos: somaPor(vale.flatMap(p => p.itens), i => (i.artesanal ? 'Artesanal ' : '') + [i.numero, i.nome].filter(Boolean).join(' '), i => i.qtd).slice(0, 8),
     dias: [...new Set([...b.todos('pedidos'), ...b.todos('gastos'), ...b.todos('dinheiro')].map(p => p.dia).concat(dia))].sort().reverse().slice(0, 60),
   };
@@ -339,6 +330,7 @@ export function caixa(b, u, dia) {
 // Dados de cliente ficam só enquanto servem: endereço e telefone somem depois de 7 dias; nome e observação, depois de 30, se não há nada a receber.
 export function faxina(b, agora = Date.now()) {
   b.transacao(() => {
+    faxinaConversas(b, agora);
     for (const p of b.todos('pedidos')) {
       let n = p;
       if (p.em < agora - 7 * 24 * H && (p.endereco || p.telefone || p.marca)) n = { ...n, endereco: '', telefone: '', marca: '' };
@@ -346,5 +338,8 @@ export function faxina(b, agora = Date.now()) {
       if (n !== p) b.gravar('pedidos', n);
     }
     for (const t of b.todos('trabalhos')) if (t.em < agora - 7 * 24 * H && ['feito', 'desistiu'].includes(t.estado)) b.apagar('trabalhos', t.id);
+    for (const p of b.todos('perdas')) if (p.em < agora - 400 * 24 * H) b.apagar('perdas', p.id);
+    limparRecebimentos(b, agora);
+    faxinaCozinha(b, agora);
   });
 }

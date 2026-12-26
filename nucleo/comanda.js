@@ -1,11 +1,12 @@
 import { reais, hora, data, semAcento } from './util.js';
+import { recebido, falta } from './dinheiro.js';
 
 const TIPOS = { mesa: 'Mesa', retirada: 'Retirada', entrega: 'Entrega' };
 export const nomeItem = i => [i.artesanal && 'Artesanal', i.numero, i.nome].filter(Boolean).join(' ');
 
 // A comanda é uma lista de linhas. A mesma lista vira papel (bytes.js) e vira a prévia na tela.
 // Estilos: neg = negrito, alto = altura dupla, largo = largura dupla, centro = centralizado, risco = linha tracejada.
-export function linhasDoPedido(p, { via = 'comanda', loja = 'Uriel Lanches' } = {}) {
+export function linhasDoPedido(p, { via = 'comanda', loja = 'Uriel Lanches', frase = '' } = {}) {
   const L = [], l = (txt, est = {}) => L.push({ txt, ...est });
   const cab = { reimpressao: '*** REIMPRESSÃO ***', cancelamento: '*** CANCELADO ***', pronto: '*** JÁ ESTÁ PRONTO ***' }[via];
   if (cab) l(cab, { neg: 1, alto: 1, centro: 1 });
@@ -27,13 +28,15 @@ export function linhasDoPedido(p, { via = 'comanda', loja = 'Uriel Lanches' } = 
   if (p.total == null) return L; // a tela da chapa não recebe valores
   if (p.taxa) { l('Itens ' + reais(p.total - p.taxa)); l('Entrega ' + reais(p.taxa)); }
   l('TOTAL ' + reais(p.total), { neg: 1, alto: 1 });
+  if (!p.pago && recebido(p)) l(`JÁ PAGOU ${reais(recebido(p))}, FALTA ${reais(falta(p))}`, { neg: 1 });
   l(p.pago ? 'PAGO: ' + p.pagamento : 'RECEBER DO CLIENTE' + (p.pagamento ? ': ' + p.pagamento : ''), { neg: 1 });
-  if (p.trocoPara && !p.pago) l(`TROCO PARA ${reais(p.trocoPara)}: LEVAR ${reais(p.trocoPara - p.total)}`, { neg: 1 });
+  if (p.trocoPara && !p.pago) l(`TROCO PARA ${reais(p.trocoPara)}: LEVAR ${reais(p.trocoPara - falta(p))}`, { neg: 1 });
   if (p.tipo === 'entrega' && (p.endereco || p.telefone)) {
     l('', { risco: 1 });
     if (p.endereco) l(p.endereco, { neg: 1, alto: 1 });
     if (p.telefone) l('Tel. ' + p.telefone);
   }
+  if (frase) { l('', { risco: 1 }); l(frase, { centro: 1 }); }
   return L;
 }
 
