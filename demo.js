@@ -6,7 +6,7 @@ import { FilaDeImpressao } from './nucleo/fila-impressao.js';
 import { Aviso, diaDeTrabalho } from './nucleo/util.js';
 
 const PESSOAS = [{ id: 'u1', nome: 'Danilo', funcao: 'dono', ativo: true }, { id: 'u2', nome: 'Ana', funcao: 'atendente', ativo: true }, { id: 'u3', nome: 'Chapa', funcao: 'chapa', ativo: true }];
-const INTEGRACAO = { nome: 'Integração', funcao: 'sistema' }, GUARDA = 'uriel-demo-3', MIN = 60e3;
+const INTEGRACAO = { nome: 'Integração', funcao: 'sistema' }, GUARDA = 'uriel-demo-4', MIN = 60e3;
 // Prazo da demonstração: vale até o fim deste dia, em Cuiabá. Para mudar, troque só esta linha.
 const ATE = '2026-12-28';
 const FIM = Date.parse(ATE + 'T23:59:59-04:00'), ATE_BR = ATE.split('-').reverse().join('/'), acabou = () => Date.now() > FIM;
@@ -37,9 +37,9 @@ function exemplos() {
   [['Pão da padaria', 8500, false], ['Gelo', 2000, true], ['Motoboy', 4000, true]].forEach(([oque, valor, gaveta], n) => faz(dono, 'lancarGasto', { id: 'exemplo-gasto-' + n, oque, valor, gaveta }, 250 - n * 40));
   const novo = (n, min, d) => faz(ana, 'criarPedido', { id: 'exemplo-' + n, tipo: 'mesa', canal: 'Balcão', ...d }, min), anda = (p, min, ...passos) => { let de = 'novo'; for (const para of passos) { faz(chapa, 'mudarSituacao', { id: p.id, de, para }, min -= 6); de = para; } };
   anda(novo(1, 95, { quem: 'Mesa 2', itens: [it('p5', 2), it('p45', 2)], pagamento: 'Pix', pago: true }), 95, 'pronto', 'entregue');
-  anda(novo(2, 82, { tipo: 'retirada', quem: 'Rogério', canal: 'WhatsApp', itens: [it('p13', 1, ['ovo']), it('p41')], pagamento: 'Cartão', pago: true }), 82, 'pronto', 'entregue');
+  anda(novo(2, 82, { tipo: 'retirada', quem: 'Rogério', canal: 'WhatsApp', telefone: '65 90000-0143', itens: [it('p13', 1, ['ovo']), it('p41')], pagamento: 'Cartão', pago: true }), 82, 'pronto', 'entregue');
   anda(novo(3, 70, { quem: 'Mesa 5', itens: [it('p9'), it('p0', 2)], pagamento: 'Dinheiro', pago: true }), 70, 'pronto', 'entregue');
-  anda(novo(4, 41, { tipo: 'entrega', canal: 'B2', quem: 'Patrícia', endereco: 'Rua das Mangueiras, 120, casa 2', telefone: '65 5555-0142', taxa: 700, itens: [it('p31', 2), it('p41')], pagamento: 'Dinheiro', pago: false, trocoPara: 10000 }), 41, 'pronto', 'saiu');
+  anda(novo(4, 41, { tipo: 'entrega', canal: 'B2', quem: 'Patrícia', endereco: 'Rua das Mangueiras, 120, casa 2', telefone: '65 90000-0142', taxa: 700, itens: [it('p31', 2), it('p41')], pagamento: 'Dinheiro', pago: false, trocoPara: 10000 }), 41, 'pronto', 'saiu');
   novo(5, 18, { quem: 'Mesa 1', itens: [it('p3', 1, ['tomate'], ['catupiry'], 'Bem passado'), it('p5'), it('p42', 2)] });
   executar(b, INTEGRACAO, 'pedidoExterno', { canal: 'iFood', idExterno: 'exemplo-1', tipo: 'entrega', quem: 'Marina', pagamento: 'iFood (online)', pago: true, exemplo: true, itens: [{ produto: 'p34', preco: 3300, qtd: 1, sem: ['salada'], mais: [{ nome: 'Bacon', preco: 600 }] }, { produto: 'p45', preco: 800, qtd: 1 }] }, t - 9 * MIN);
   novo(6, 3, { quem: 'Mesa 4', itens: [it('p5', 2, ['alface', 'tomate']), it('p11')] });

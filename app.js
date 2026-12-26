@@ -1,12 +1,13 @@
 // Telas do sistema. Recebe a "api": no notebook ela fala com o servidor; na demonstração, com dados de exemplo.
-import { reais, centavos, hora, diaBr, semAcento } from './nucleo/util.js';
+import { reais as emReais, centavos, hora, diaBr, semAcento } from './nucleo/util.js';
 import { ingredientes } from './nucleo/receita.js';
 import { linhasDoPedido, quebrar, nomeItem } from './nucleo/comanda.js';
 import { FUNCOES, CANAIS, PAGAMENTOS } from './nucleo/nucleo.js';
 import { MODOS } from './nucleo/bytes.js';
-import { numeroZap, textoZap } from './nucleo/whatsapp.js';
+import { numeroZap, textoZap, mostraZap } from './nucleo/whatsapp.js';
 
 const $ = i => document.getElementById(i), e = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const reais = c => emReais(c).replace(' ', '\u00a0'); // o R$ não se separa do valor
 const N = s => semAcento(s).toLowerCase(), novoId = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join('');
 const TIPO = { mesa: 'Mesa', retirada: 'Retirada', entrega: 'Entrega' }, ATENCAO = 15, ATRASO = 25;
 const TELAS = { dono: ['pedir', 'fila', 'caixa', 'compras', 'cardapio'], atendente: ['pedir', 'fila', 'caixa', 'cardapio'], chapa: ['fila', 'cardapio'] };
@@ -23,7 +24,7 @@ export function iniciar(api) {
   const salvaK = () => guarda.por(k);
 
   // ---------- recados e janelas ----------
-  let apaga; const recado = (t, botao) => { clearTimeout(apaga); $('recado').innerHTML = e(t) + (botao ? ` <button data-a="${botao.a}" data-id="${e(botao.id)}" data-de="${botao.de}" data-para="${botao.para}">${botao.t}</button>` : ''); apaga = setTimeout(() => $('recado').replaceChildren(), botao ? 7000 : 4500); };
+  let apaga; const recado = (t, botao) => { clearTimeout(apaga); $('recado').innerHTML = e(t) + (botao ? ` <button data-a="${botao.a}" data-id="${e(botao.id)}" data-de="${botao.de}" data-para="${botao.para}">${botao.t}</button>` : ''); const b = $('barra'); /* não cobre o Ver pedido */ $('recado').style.bottom = tela === 'pedir' && b?.firstChild ? innerHeight - b.getBoundingClientRect().top + 'px' : ''; apaga = setTimeout(() => $('recado').replaceChildren(), botao ? 7000 : 4500); };
   // Só mexe na tela se algo mudou, e devolve o foco e o cursor para o mesmo lugar.
   function pinta(el, h) {
     if (pintado.get(el) === h) return false; pintado.set(el, h);
@@ -33,7 +34,7 @@ export function iniciar(api) {
     if (sel) { const n = el.querySelector(sel); n?.focus({ preventScroll: true }); if (cursor != null) try { n.setSelectionRange(cursor, cursor); } catch {} }
     return true;
   }
-  const D = $('dlg'), abre = (h, qual = '') => { const y = D.open ? D.scrollTop : 0; if (!D.open || qual !== janela) pintado.delete(D); janela = qual; pinta(D, h); if (!D.open) D.showModal(); D.scrollTop = y; }, fecha = () => { janela = ''; if (D.open) D.close(); };
+  const D = $('dlg'), abre = (h, qual = '') => { const y = D.open && qual && qual === janela ? D.scrollTop : 0; if (!D.open || qual !== janela) pintado.delete(D); janela = qual; pinta(D, h); if (!D.open) D.showModal(); D.scrollTop = y; }, fecha = () => { janela = ''; if (D.open) D.close(); };
   D.addEventListener('click', ev => { if (ev.target === D) fecha(); }); D.addEventListener('close', () => { if (!D.open) janela = ''; });
   const erroNa = (id, m) => { const x = $(id); if (x) { x.textContent = m; x.scrollIntoView({ block: 'nearest' }); } else recado(m); };
 
@@ -78,6 +79,8 @@ export function iniciar(api) {
   async function dentro() {
     try { est = await api.estado(); } catch (x) { return x.codigo === 'entrar' && eu.usuario ? (eu.usuario = null, entrar()) : semConexao(); }
     quemEntra = null; vistos = null; pintado = new WeakMap(); trilha = history.state?.trilha ?? [];
+    // Um passo de reserva: na primeira tela, o voltar do celular fecha a janela aberta em vez de sair do sistema.
+    if (!history.state?.trilha) try { history.replaceState({ base: true }, ''); history.pushState({ trilha }, ''); } catch {}
     $('app').className = 'dentro';
     $('app').innerHTML = `<header><button id="voltar" data-a="voltar" hidden>Voltar</button><button id="logo" data-a="inicio" aria-label="Uriel Lanches, ir ao início"><h1>Uriel</h1><span>Lanches e cachorro quente</span></button><p id="eu"></p><button data-a="ir" data-t="ajustes" id="bt-ajustes">Ajustes</button></header>
       <div id="faixa" ${api.demo ? '' : 'hidden'}></div><div id="alerta" role="alert"></div>
@@ -106,7 +109,7 @@ export function iniciar(api) {
     if (trilha.length && history.state?.trilha?.length === trilha.length) return history.back();
     const t = trilha.at(-1) ?? inicio(); trilha = trilha.slice(0, -1); mostra(podeIr(t) ? t : inicio());
   }
-  addEventListener('popstate', ev => { if (!est) return; if (D.open) { fecha(); anota('pushState'); return; } trilha = ev.state?.trilha ?? []; const h = location.hash.slice(1); mostra(podeIr(h) ? h : inicio()); });
+  addEventListener('popstate', ev => { if (!est) return; if (D.open) { fecha(); anota('pushState'); return; } if (ev.state?.base) return history.back(); trilha = ev.state?.trilha ?? []; const h = location.hash.slice(1); mostra(podeIr(h) ? h : inicio()); });
 
   const DESENHO = { pedir, fila, caixa, compras, cardapio, ajustes: telaAjustes };
   // Com o dedo na tela, espera: se o botão trocasse de lugar no meio do toque, o toque se perderia ou cairia em outro.
@@ -133,17 +136,18 @@ export function iniciar(api) {
   // ---------- pedir ----------
   let at = null; // mais pedidos e clientes
   const lerAtalhos = async () => { if (funcao() !== 'chapa') try { at = await api.atalhos(); } catch {} };
+  const ESPERE = 'Espere o pedido anterior chegar na chapa.', MUDAM = new Set(['soma', 'repete', 'soDados', 'por', 'tira', 'qt', 'tipo', 'canal', 'pag', 'pago', 'jaImp', 'limpa']);
   const semNada = i => !i.sem.length && !i.mais.length && !i.obs;
   function soma(idP) { // um toque no "+": põe mais um, sem abrir as opções
     const p = prod(idP), ja = k.itens.find(i => i.produto === idP && semNada(i)); if (!p?.ativo || p.esgotado) return;
     if (ja) ja.qtd = Math.min(50, ja.qtd + 1); else k.itens.push({ produto: idP, qtd: 1, sem: [], mais: [], obs: '' });
-    salvaK(); $('busca').value = ''; pedir();
+    salvaK(); pedir(); // a busca fica como está: se a lista mudasse agora, um segundo toque cairia em outro lanche
   }
   function enter() { // número + Enter põe direto, se só um lanche tem esse número
-    const q = $('busca').value.trim(), L = est.produtos.filter(p => p.ativo && p.numero === q); if (!/^\d+$/.test(q)) return;
+    if (enviando) return recado(ESPERE); const q = $('busca').value.trim(), L = est.produtos.filter(p => p.ativo && p.numero === q); if (!/^\d+$/.test(q)) return;
     if (L.length > 1) return recado(`Há ${L.length} lanches com o número ${q}. Escolha na lista.`);
     if (!L.length) return recado(`Nenhum lanche com o número ${q}.`); if (L[0].esgotado) return recado(`${L[0].nome} está esgotado.`);
-    soma(L[0].id); recado(`${L[0].nome} no pedido.`);
+    $('busca').value = ''; soma(L[0].id); recado(`${L[0].nome} no pedido.`);
   }
   const linha = (p, num) => { const n = k.itens.reduce((s, i) => s + (i.produto === p.id ? i.qtd : 0), 0); return `<div class="lin"><button class="it" data-a="abrir" data-id="${e(p.id)}" ${p.esgotado ? 'disabled' : ''}><i>${e(p.numero)}</i><div>${e(p.nome)}${num && p.artesanal ? ' (artesanal)' : ''}<span>${p.esgotado ? 'Esgotado hoje' : e(p.descricao)}</span></div><b class="num">${reais(p.preco)}</b></button>${p.esgotado ? '' : `<button class="um ${n ? 'on' : ''}" data-a="soma" data-id="${e(p.id)}" aria-label="Pôr mais 1 ${e(nomeItem(p))}${n ? `, já tem ${n}` : ''}">${n ? n + 'x' : '+'}</button>`}</div>`; };
 
@@ -155,17 +159,18 @@ export function iniciar(api) {
     pinta($('cli-lista'), L.map(c => `<div class="cli"><b>${e(c.quem)}</b> <span class="mut">${TIPO[c.tipo]}, ${c.dia === est.dia ? 'hoje' : diaBr(c.dia).slice(0, 5)}</span><p>${e(c.itens.map(i => `${i.qtd}x ${i.nome}`).join(', '))}</p>${c.endereco || c.telefone ? `<p class="mut">${e([c.endereco, c.telefone].filter(Boolean).join(', '))}</p>` : ''}<div class="row"><button class="go" data-a="repete" data-id="${e(c.id)}">Repetir pedido</button><button data-a="soDados" data-id="${e(c.id)}">Só os dados</button></div></div>`).join('') || `<p style="padding:18px 0">${q ? 'Nenhum cliente com esse nome ou telefone.' : 'Ainda não há clientes. Quem pede retirada ou entrega aparece aqui.'}</p>`);
   }
   function usaCliente(c, comItens) {
-    const { quem, tipo, endereco, telefone, taxa: t } = c, fora = [];
-    if (comItens) { k = { ...vazio(), itens: [] }; for (const i of c.itens) { const p = prod(i.produto); if (!p?.ativo) { fora.push(i.nome); continue; } const tem = ingredientes(p.descricao).slice(1).map(x => x.nome); k.itens.push({ produto: i.produto, qtd: i.qtd, sem: i.sem.filter(s => tem.includes(s)), mais: i.mais.filter(a => adic(a) && adic(a).ativo !== false), obs: i.obs }); } }
-    Object.assign(k, { quem, tipo, endereco, telefone, taxa: t ? (t / 100).toFixed(2).replace('.', ',') : '', canal: c.canal === 'B2' ? 'WhatsApp' : c.canal, pago: tipo !== 'entrega' });
-    salvaK(); pedir(); if (k.itens.length) { sacola(); if (fora.length) erroNa('err', `Saiu do cardápio e ficou de fora: ${fora.join(', ')}.`); } else { fecha(); recado(fora.length ? `${fora.join(', ')} saiu do cardápio. Os dados de ${quem} já estão no pedido.` : `Dados de ${quem} no pedido. Escolha os lanches.`); }
+    const { quem, tipo, endereco, telefone, taxa: t } = c, fora = [], confira = [];
+    if (comItens) { k = { ...vazio(), itens: [] }; for (const i of c.itens) { const p = prod(i.produto); if (!p?.ativo) { fora.push(i.nome); continue; } const tem = ingredientes(p.descricao).slice(1).map(x => x.nome), perdeu = [...i.sem.filter(s => !tem.includes(s)).map(s => 'sem ' + s), ...i.sumiu.map(s => '+ ' + s), ...i.mais.filter(a => adic(a)?.ativo === false).map(a => '+ ' + adic(a).nome)]; if (perdeu.length) confira.push(`${nomeItem(p)} era ${perdeu.join(', ')}`); k.itens.push({ produto: i.produto, qtd: i.qtd, sem: i.sem.filter(s => tem.includes(s)), mais: i.mais.filter(a => adic(a) && adic(a).ativo !== false), obs: i.obs }); } }
+    Object.assign(k, { quem, tipo, endereco, telefone, taxa: t ? (t / 100).toFixed(2).replace('.', ',') : '', canal: c.canal === 'B2' ? 'WhatsApp' : c.canal, ...((comItens || tipo !== k.tipo) && { pago: tipo !== 'entrega' }) });
+    salvaK(); pedir(); if (k.itens.length) { sacola(); const m = [fora.length && `Saiu do cardápio e ficou de fora: ${fora.join(', ')}.`, confira.length && `O cardápio mudou, confira com o cliente: ${confira.join('; ')}.`].filter(Boolean).join(' '); if (m) erroNa('err', m); } else { fecha(); recado(fora.length ? `${fora.join(', ')} saiu do cardápio. Os dados de ${quem} já estão no pedido.` : `Dados de ${quem} no pedido. Escolha os lanches.`); }
   }
 
   // ---------- avisar o cliente ----------
+  const dicaZap = () => { const n = numeroZap(k.telefone); return n ? 'WhatsApp: ' + mostraZap(n) : k.telefone.trim() ? 'Não parece um celular completo. Sem ele, não dá para avisar pelo WhatsApp.' : ''; };
   // Abre a conversa no WhatsApp deste celular com o texto pronto. Na demonstração não usa número: a pessoa escolhe para quem mandar.
   function zap(p, txt) {
     const n = funcao() === 'chapa' ? '' : numeroZap(p.telefone), t = n && textoZap(p, est.loja.nome); if (!t) return '';
-    return `<a class="bt" data-zap="${e(p.id)}" target="_blank" rel="noopener" href="https://wa.me/${api.demo ? '' : n}?text=${encodeURIComponent(t)}">${p.avisado === p.situacao ? 'Avisado' : txt}</a>`;
+    return `<a class="bt" data-zap="${e(p.id)}" data-de="${p.situacao}" target="_blank" rel="noopener" href="https://wa.me/${api.demo ? '' : n}?text=${encodeURIComponent(t)}">${p.avisado === p.situacao ? 'Avisar de novo' : txt}</a>`;
   }
   function pedir() {
     const cats = [...new Set(est.produtos.filter(p => p.ativo).map(p => p.categoria))], curto = c => c.replace(/^Lanches (Com |de )?/i, '').replace(/^Hambúrguer Caseiro /, '');
@@ -186,7 +191,7 @@ export function iniciar(api) {
   }
   const valorItem = i => (prod(i.produto)?.preco ?? 0) + i.mais.reduce((s, a) => s + (adic(a)?.preco ?? 0), 0), totalItem = i => valorItem(i) * i.qtd;
   const taxa = () => k.tipo === 'entrega' ? centavos(k.taxa || '0') : 0, total = () => k.itens.reduce((s, i) => s + totalItem(i), 0) + (taxa() ?? 0);
-  const barra = () => { const n = k.itens.reduce((s, i) => s + i.qtd, 0); pinta($('barra'), n ? `<button data-a="sacola"><span>Ver pedido (${n})</span><span class="num">${reais(total())}</span></button>` : ''); };
+  const barra = () => { const n = k.itens.reduce((s, i) => s + i.qtd, 0); const q = k.quem.trim(); pinta($('barra'), !n && q ? `<div class="ini"><span>Pedido de <b>${e(q)}</b>: escolha os lanches</span><button data-a="limpa">Limpar</button></div>` : n ? `<button data-a="sacola"><span>Ver pedido${q ? ' de ' + e(q) : ''} (${n})</span><span class="num">${reais(total())}</span></button>` : ''); };
   const opc = (a, lista, atual) => `<div class="tg">${lista.map(([v, t]) => `<button data-a="${a}" data-k="${e(v)}" class="${v === atual ? 'on' : ''}" aria-pressed="${v === atual}">${e(t)}</button>`).join('')}</div>`;
 
   function item() {
@@ -197,9 +202,9 @@ export function iniciar(api) {
   const sacola = () => { visto = total(); abre(htmlSacola(), 'sacola'); };
   function htmlSacola() {
     const ent = k.tipo === 'entrega', nome = { mesa: 'Mesa ou nome', retirada: 'Nome do cliente', entrega: 'Nome do cliente' }[k.tipo];
-    return `<div class="dc"><h2>Pedido</h2>${k.itens.map((i, n) => { const p = prod(i.produto); return `<div class="li"><span><b>${i.qtd}x</b> ${e(p ? nomeItem(p) : 'Fora do cardápio')}${!p || p.esgotado || i.mais.some(a => adic(a)?.esgotado ?? true) ? ` <span class="sem">${p?.esgotado ? 'esgotado' : p ? 'adicional esgotado' : 'tire do pedido'}</span>` : ''}<small>${e([...i.sem.map(s => 'sem ' + s), ...i.mais.map(a => '+ ' + (adic(a)?.nome ?? '')), i.obs].filter(Boolean).join(', '))}</small></span><b class="num">${reais(totalItem(i))}</b><button data-a="editar" data-n="${n}">Mudar</button><button data-a="tira" data-n="${n}">Tirar</button></div>`; }).join('')}
+    return `<div class="dc"><h2>Pedido</h2>${k.itens.map((i, n) => { const p = prod(i.produto); return `<div class="li pe"><span><b>${i.qtd}x</b> ${e(p ? nomeItem(p) : 'Fora do cardápio')}${!p || p.esgotado || i.mais.some(a => adic(a)?.esgotado ?? true) ? ` <span class="sem">${p?.esgotado ? 'esgotado' : p ? 'adicional esgotado' : 'tire do pedido'}</span>` : ''}<small>${e([...i.sem.map(s => 'sem ' + s), ...i.mais.map(a => '+ ' + (adic(a)?.nome ?? '')), i.obs].filter(Boolean).join(', '))}</small></span><b class="num">${reais(totalItem(i))}</b><div class="row"><button data-a="qt" data-n="${n}" data-k="-1" aria-label="Um a menos" ${i.qtd < 2 ? 'disabled' : ''}>−</button><button data-a="qt" data-n="${n}" data-k="1" aria-label="Um a mais">+</button><button data-a="editar" data-n="${n}">Mudar</button><button data-a="tira" data-n="${n}">Tirar</button></div></div>`; }).join('')}
       <h3>Como vai</h3>${opc('tipo', Object.entries(TIPO), k.tipo)}<label>${nome}<input id="k-quem" maxlength="60" value="${e(k.quem)}" autocomplete="off"></label>
-      ${ent ? `<label>Endereço<input id="k-endereco" maxlength="160" value="${e(k.endereco)}" autocomplete="off"></label>` : ''}${k.tipo === 'mesa' ? '' : `<label>WhatsApp ou telefone com DDD, se tiver<input id="k-telefone" inputmode="tel" maxlength="20" value="${e(k.telefone)}" autocomplete="off"></label>`}${ent ? `<label>Taxa de entrega<input id="k-taxa" inputmode="decimal" value="${e(k.taxa)}" placeholder="0,00" autocomplete="off"></label>` : ''}
+      ${ent ? `<label>Endereço<input id="k-endereco" maxlength="160" value="${e(k.endereco)}" autocomplete="off"></label>` : ''}${k.tipo === 'mesa' ? '' : `<label>WhatsApp ou telefone com DDD, se tiver<input id="k-telefone" inputmode="tel" maxlength="20" value="${e(k.telefone)}" autocomplete="off"><small id="zap" class="mut">${dicaZap()}</small></label>`}${ent ? `<label>Taxa de entrega<input id="k-taxa" inputmode="decimal" value="${e(k.taxa)}" placeholder="0,00" autocomplete="off"></label>` : ''}
       <h3>De onde veio</h3>${opc('canal', CANAIS.map(c => [c, c]), k.canal)}${k.canal === 'B2' ? `<div style="margin-top:8px">${opc('jaImp', [['1', 'O B2 já imprimiu'], ['', 'Imprimir comanda']], k.jaImpresso ? '1' : '')}</div>` : ''}
       <h3>Pagamento</h3>${opc('pag', [['', 'Pagar depois'], ...PAGAMENTOS.map(p => [p, p])], k.pagamento)}${k.pagamento ? `<div style="margin-top:8px">${opc('pago', [['1', 'Já recebi'], ['', ent ? 'Receber na entrega' : 'Receber depois']], k.pago ? '1' : '')}</div>` : ''}
       ${k.pagamento === 'Dinheiro' && !k.pago ? `<label>Troco para quanto?<input id="k-troco" inputmode="decimal" value="${e(k.troco)}" placeholder="100,00" autocomplete="off"></label>` : ''}<p id="err" class="erro" role="alert"></p></div>
@@ -210,8 +215,8 @@ export function iniciar(api) {
     if (tx == null) return erroNa('err', 'Confira a taxa de entrega.'); if (k.troco.trim() && k.pagamento === 'Dinheiro' && !k.pago && tr == null) return erroNa('err', 'Confira o valor do troco.');
     enviando = true; $('envia').disabled = true; $('envia').textContent = 'Mandando…';
     const { itens, ...resto } = k, r = await fazer('criarPedido', { ...resto, itens, taxa: tx, trocoPara: tr, pago: !!k.pagamento && k.pago, jaImpresso: k.canal === 'B2' && k.jaImpresso, totalVisto: visto }, 'err');
-    enviando = false; if (!r) { if (ultimoErro === 'jaentrou') return jaEntrou(); if (ultimoErro === 'foicancelado') { k.id = novoId(); salvaK(); } if (est && janela === 'sacola') { const m = $('err').textContent; pintado.delete(D); sacola(); erroNa('err', m); $('envia').textContent = 'Mandar de novo ' + reais(visto); } return; }
-    const impresso = k.canal === 'B2' && k.jaImpresso; k = vazio(); salvaK(); janela = ''; $('busca').value = ''; cat = ''; desenha(true); const p = est.pedidos.find(x => x.id === r.id);
+    enviando = false; if (!r) { if (ultimoErro === 'jaentrou') return jaEntrou(); if (ultimoErro === 'foicancelado') { k.id = novoId(); salvaK(); } if (est && janela === 'sacola') { const m = $('err').textContent; pintado.delete(D); sacola(); erroNa('err', m); if (ultimoErro === 'rede') $('envia').textContent = 'Mandar de novo ' + reais(visto); } return; }
+    const impresso = resto.canal === 'B2' && resto.jaImpresso; if (k.id === resto.id) { k = vazio(); salvaK(); } janela = ''; $('busca').value = ''; cat = ''; desenha(true); const p = est.pedidos.find(x => x.id === r.id);
     abre(`<div class="dc"><h2 style="margin-bottom:14px">Pedido ${r.num} ${impresso ? 'entrou na fila' : 'foi para a chapa'}</h2>${impresso ? '<p>Sem imprimir outra comanda.</p>' : p ? papel(p, true) : '<p>A comanda está na Fila.</p>'}</div><div class="df">${p ? zap(p, 'Mandar resumo no WhatsApp') : ''}<button class="go" data-a="fecha">Novo pedido</button></div>`);
   }
 
@@ -317,7 +322,7 @@ export function iniciar(api) {
     menos: () => { ed.qtd = Math.max(1, ed.qtd - 1); item(); }, mais: () => { ed.qtd = Math.min(50, ed.qtd + 1); item(); },
     por: () => { const { pos, ...i } = ed; if (pos == null) k.itens.push(i); else k.itens[pos] = i; salvaK(); $('busca').value = ''; pedir(); pos == null ? fecha() : sacola(); },
     sacola, editar: b => { ed = { ...structuredClone(k.itens[b.dataset.n]), pos: +b.dataset.n }; if (prod(ed.produto)) item(); }, tira: b => { k.itens.splice(b.dataset.n, 1); if (!k.itens.length) k = vazio(); salvaK(); barra(); k.itens.length ? sacola() : fecha(); },
-    deixaPedido: () => { k = vazio(); salvaK(); barra(); fecha(); }, trocaPedido: async () => { if (await fazer('cancelarPedido', { id: k.id, motivo: 'Trocado por outro pedido' }, 'err')) { k.id = novoId(); salvaK(); sacola(); await envia(); } },
+    qt: b => { const i = k.itens[b.dataset.n]; i.qtd = Math.max(1, Math.min(50, i.qtd + +b.dataset.k)); salvaK(); pedir(); sacola(); }, limpa: () => { k = vazio(); salvaK(); pedir(); }, deixaPedido: () => { k = vazio(); salvaK(); barra(); fecha(); }, trocaPedido: async () => { if (await fazer('cancelarPedido', { id: k.id, motivo: 'Trocado por outro pedido' }, 'err')) { k.id = novoId(); salvaK(); sacola(); await envia(); } },
     tipo: b => { k.tipo = b.dataset.k; k.pago = k.tipo !== 'entrega'; salvaK(); sacola(); barra(); }, jaImp: b => { k.jaImpresso = !!b.dataset.k; salvaK(); sacola(); }, canal: b => { k.canal = b.dataset.k; salvaK(); sacola(); }, pag: b => { k.pagamento = b.dataset.k; salvaK(); sacola(); }, pago: b => { k.pago = !!b.dataset.k; salvaK(); sacola(); }, envia,
     passo: async b => { if (b.closest('#cartoes') && performance.now() - mexeu < 350) return; /* os cartões acabaram de mudar de lugar: esse toque era para outro */ const { id, de, para, fecha: f } = b.dataset, p = ped(id); b.disabled = true; const r = await fazer('mudarSituacao', { id, de, para }); if (f) fecha(); if (r && p) { recado(`Pedido ${p.num}: ${{ novo: 'voltou para a chapa', pronto: 'pronto', saiu: 'saiu para entrega', entregue: 'entregue' }[para]}.`, b.closest('#recado') || f ? null : { a: 'passo', id, de: para, para: de, t: 'Desfazer' }); } },
     ver: b => ver(ped(b.dataset.id)), reimprimir: async b => { if (await fazer('reimprimir', { id: b.dataset.id }, 'err')) { fecha(); recado('Comanda mandada de novo.'); } },
@@ -329,18 +334,19 @@ export function iniciar(api) {
     esgota: b => { const p = b.dataset.c ? adic(b.dataset.id) : prod(b.dataset.id); return fazer('marcarEsgotado', { id: p.id, adicional: !!b.dataset.c, esgotado: !p.esgotado }); }, adicional: b => adicional(b.dataset.id ? adic(b.dataset.id) : null), produto: b => produto(b.dataset.id ? prod(b.dataset.id) : null), pessoa: b => pessoa(ajustes.equipe?.find(p => p.id === b.dataset.id)),
     teste: async () => { if (await fazer('testarImpressora', {})) recado('Teste mandado. Olhe o papel.'); }, testeOk: () => fazer('configurarImpressora', { testada: true }),
     testeRuim: async () => { const M = Object.keys(MODOS), n = M[(M.indexOf(est.impressora.modo) + 1) % M.length]; if (await fazer('configurarImpressora', { modo: n })) { await fazer('testarImpressora', {}); recado(`Mandei outro teste no modo ${MODOS[n].nome}.`); } },
-    simula: b => api.demo.simular(b.dataset.c), semPapel: () => { api.demo.papel(!api.demo.temPapel()); }, recomecaDemo: () => api.demo.recomecar(),
+    simula: b => api.demo.simular(b.dataset.c), semPapel: () => { api.demo.papel(!api.demo.temPapel()); }, recomecaDemo: () => { k = vazio(); salvaK(); api.demo.recomecar(); recado('Exemplo recomeçado.'); },
     copiaLista: b => copia(b, 'Lista de compras ' + est.loja.nome + '\n' + est.estoque.filter(i => i.falta).map(i => `- ${i.nome} (${i.qtd > 0 ? 'tem ' + i.qtd : 'acabou'})`).join('\n')),
     copiaCaixa: b => copia(b, [`Fechamento ${est.loja.nome}, ${diaBr(cx.dia)}`, `Pedidos: ${cx.pedidos}`, `Vendas: ${reais(cx.vendas)}`, ...cx.porPagamento.map(([n, v]) => `- ${n}: ${reais(v)}`), ...(cx.aReceber ? [`- A receber: ${reais(cx.aReceber)}`] : []), `Gastos: ${reais(cx.gasto)}`, `Vendas menos gastos: ${reais(cx.sobra)}`, ...(cx.cancelados.length ? [`Cancelados: ${cx.cancelados.length}, ${reais(cx.cancelados.reduce((s, p) => s + p.total, 0))}`] : []), ...(cx.gaveta.diferenca == null ? [] : [`Diferença na gaveta: ${reais(cx.gaveta.diferenca)}`])].join('\n')),
   };
-  document.addEventListener('click', ev => { const z = ev.target.closest('a[data-zap]'); if (z) { const p = ped(z.dataset.zap); if (p && p.avisado !== p.situacao) fazer('avisou', { id: p.id }); return; } const b = ev.target.closest('button[data-a]'); if (b && Object.hasOwn(A, b.dataset.a)) umaVez(b.dataset.a + (b.dataset.id ?? ''), () => A[b.dataset.a](b)); });
+  document.addEventListener('click', ev => { const z = ev.target.closest('a[data-zap]'); if (z) { if (z.closest('#cartoes') && performance.now() - mexeu < 350) return ev.preventDefault(); if (D.contains(z)) z.textContent = 'Mandar de novo'; const p = ped(z.dataset.zap); if (p && p.avisado !== p.situacao) fazer('avisou', { id: p.id, de: z.dataset.de }); return; } const b = ev.target.closest('button[data-a]'); if (b && enviando && MUDAM.has(b.dataset.a)) return recado(ESPERE); if (b && Object.hasOwn(A, b.dataset.a)) umaVez(b.dataset.a + (b.dataset.id ?? ''), () => A[b.dataset.a](b)); });
   // O mesmo toque não vale duas vezes enquanto o primeiro não termina, nem logo em seguida.
   async function umaVez(qual, fn) { if (correndo.has(qual)) return; const r = fn(); if (!r?.then) return; correndo.add(qual); try { await r; } finally { setTimeout(() => correndo.delete(qual), 400); } }
   document.addEventListener('input', ev => {
     const t = ev.target; if (t.id === 'busca') pedir(); if (t.id === 'cli') listaClientes(); if (t.id === 'obs') ed.obs = t.value;
-    if (t.id.startsWith('k-')) { k[t.id.slice(2)] = t.value; salvaK(); if (t.id === 'k-taxa') { visto = total(); $('envia').textContent = 'Mandar para a chapa ' + reais(visto); barra(); } pintado.set(D, htmlSacola()); /* a tela já mostra o que foi digitado: não precisa trocar o campo */ }
+    if (t.id.startsWith('k-')) { k[t.id.slice(2)] = t.value; salvaK(); if (t.id === 'k-telefone') $('zap').textContent = dicaZap(); if (t.id === 'k-taxa') { visto = total(); $('envia').textContent = 'Mandar para a chapa ' + reais(visto); barra(); } pintado.set(D, htmlSacola()); /* a tela já mostra o que foi digitado: não precisa trocar o campo */ }
     if (t.id === 'g-oque' || t.id === 'g-valor') gasto[t.id.slice(2)] = t.value;
   });
+  document.addEventListener('focusin', ev => { if (ev.target.id === 'busca') ev.target.select(); });
   document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.id === 'busca') { ev.preventDefault(); enter(); } });
   document.addEventListener('change', async ev => {
     const t = ev.target, d = t.dataset, inteiro = v => v.trim() === '' ? null : /^\d+$/.test(v.trim()) ? +v : NaN;

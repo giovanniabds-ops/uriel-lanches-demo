@@ -146,7 +146,7 @@ const COMANDOS = {
     return b.gravar('pedidos', { ...p, situacao: d.para, historico: [...p.historico, { em: agora, quem: u.nome, situacao: d.para }] });
   } },
   // Alguém abriu o WhatsApp para avisar o cliente desta etapa: os outros celulares veem e não avisam de novo.
-  avisou: { quem: ['dono', 'atendente'], faz(b, d) { const p = achar(b, 'pedidos', d.id, 'Pedido não encontrado.'); return p.avisado === p.situacao ? p : b.gravar('pedidos', { ...p, avisado: p.situacao }); } },
+  avisou: { quem: ['dono', 'atendente'], faz(b, d) { const p = achar(b, 'pedidos', d.id, 'Pedido não encontrado.'); return d.de !== p.situacao || p.avisado === p.situacao ? p : /* se a etapa mudou, o texto era da anterior */ b.gravar('pedidos', { ...p, avisado: p.situacao }); } },
   cancelarPedido: { quem: ['dono', 'atendente'], faz(b, d, u, agora) {
     const p = achar(b, 'pedidos', d.id, 'Pedido não encontrado.');
     if (p.situacao === 'cancelado') return p;
@@ -289,9 +289,9 @@ export function atalhos(b, u, agora = Date.now()) {
   const adicional = new Map(b.todos('adicionais').map(a => [a.nome, a.id]));
   for (const p of L) {
     if (p.tipo === 'mesa' || p.idExterno || !p.quem) continue; // mesa não é cliente; iFood repete pelo iFood
-    const quem = numeroZap(p.telefone) || chave(p.quem); if (clientes.has(quem)) continue;
+    const quem = numeroZap(p.telefone) || chave(p.quem + ' ' + p.endereco); if (clientes.has(quem)) continue;
     clientes.set(quem, { id: p.id, em: p.em, dia: p.dia, quem: p.quem, tipo: p.tipo, canal: p.canal, telefone: p.telefone, endereco: p.endereco, taxa: p.taxa,
-      itens: p.itens.map(i => ({ produto: i.produto, nome: i.nome, qtd: i.qtd, sem: i.sem, mais: i.mais.map(a => adicional.get(a.nome)).filter(Boolean), obs: i.obs })) });
+      itens: p.itens.map(i => ({ produto: i.produto, nome: i.nome, qtd: i.qtd, sem: i.sem, mais: i.mais.map(a => adicional.get(a.nome)).filter(Boolean), sumiu: i.mais.map(a => a.nome).filter(n => !adicional.has(n)), obs: i.obs })) });
     if (clientes.size >= 200) break;
   }
   return { mais: L.length < 5 ? [] : Object.entries(saiu).sort((a, c) => c[1] - a[1]).slice(0, 12).map(([id]) => id), clientes: [...clientes.values()] };
