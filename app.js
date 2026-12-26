@@ -71,7 +71,7 @@ export function iniciar(api) {
     if (eu.primeiro && !eu.local) h = '<p>Falta criar o acesso do dono. Faça isso no notebook do carrinho.</p><button data-a="recomeca">Já criei</button>';
     else if (eu.primeiro) h = `<form id="f-primeiro"><p>Primeiro acesso: crie o do dono.</p><label>Nome<input id="nome1" maxlength="30" autocomplete="off" value="Uriel"></label><label>PIN, de 4 a 8 números<input id="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"></label><label>Digite o PIN de novo<input id="pin2" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"></label><p class="erro" id="err" role="alert">${e(msg)}</p><button class="on">Criar e entrar</button></form>`;
     else if (quemEntra && !api.demo) h = `<form id="f-pin"><p>${e(quemEntra.nome)}, digite seu PIN</p><input id="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="current-password" aria-label="PIN"><p class="erro" id="err" role="alert">${e(msg)}</p><button class="on">Entrar</button><button type="button" class="sair" data-a="outra">Voltar</button><p class="dica">${quemEntra.funcao === 'dono' ? 'Esqueceu o PIN? No notebook, feche o sistema e abra o arquivo "ESQUECI O PIN", na pasta do programa.' : 'Esqueceu o PIN? O dono cria outro em Ajustes.'}</p></form>`;
-    else h = `<div class="quem"><p>${api.demo ? 'Veja o sistema como cada pessoa. Na demonstração não pede PIN.' : 'Quem está entrando?'}</p>${eu.pessoas.map(p => `<button data-a="sou" data-id="${e(p.id)}">${e(p.nome)}<span>${FUNCOES[p.funcao]}</span></button>`).join('')}<p class="erro" id="err" role="alert">${e(msg)}</p></div>`;
+    else h = `<div class="quem"><p>${api.demo ? `Veja o sistema como cada pessoa. Na demonstração não pede PIN. Ela fica no ar até ${e(api.demo.ate)}.` : 'Quem está entrando?'}</p>${eu.pessoas.map(p => `<button data-a="sou" data-id="${e(p.id)}">${e(p.nome)}<span>${FUNCOES[p.funcao]}</span></button>`).join('')}<p class="erro" id="err" role="alert">${e(msg)}</p></div>`;
     $('app').innerHTML = `<div id="entrar">${EMBLEMA}${h}</div>`; $('pin')?.focus();
   }
   async function dentro() {
@@ -83,7 +83,7 @@ export function iniciar(api) {
       <nav aria-label="Telas">${TELAS[funcao()].map(t => `<button data-a="ir" data-t="${t}">${t === 'caixa' && !dono() ? 'Receber' : NOMES[t]}${t === 'fila' ? '<b id="nf"></b>' : ''}</button>`).join('')}</nav>
       <section id="pedir"><input id="busca" type="search" placeholder="Número ou nome do lanche" aria-label="Buscar no cardápio" autocomplete="off"><div id="chips"></div><div id="lista"></div><div id="barra"></div></section>
       ${['fila', 'caixa', 'compras', 'cardapio', 'ajustes'].map(t => `<section id="${t}"></section>`).join('')}`;
-    if (api.demo) $('faixa').innerHTML = '<span>Demonstração com dados de exemplo. Nada é impresso nem cobrado de verdade.</span><button data-a="sair">Trocar de pessoa</button>';
+    if (api.demo) $('faixa').innerHTML = '<span>Demonstração com dados de exemplo, no ar até ' + e(api.demo.ate) + '. Nada é impresso nem cobrado de verdade.</span><button data-a="sair">Trocar de pessoa</button>';
     const h = location.hash.slice(1); if (!podeIr(h)) trilha = []; mostra(podeIr(h) ? h : inicio()); await atualizar(); if (!est) return;
     clearInterval(tique); tique = setInterval(() => { if (est && !document.hidden) { desenha(); } }, 20e3);
   }

@@ -7,6 +7,15 @@ import { Aviso, diaDeTrabalho } from './nucleo/util.js';
 
 const PESSOAS = [{ id: 'u1', nome: 'Uriel', funcao: 'dono', ativo: true }, { id: 'u2', nome: 'Ana', funcao: 'atendente', ativo: true }, { id: 'u3', nome: 'Chapa', funcao: 'chapa', ativo: true }];
 const INTEGRACAO = { nome: 'Integração', funcao: 'sistema' }, GUARDA = 'uriel-demo-2', MIN = 60e3;
+// Prazo da demonstração: vale até o fim deste dia, em Cuiabá. Para mudar, troque só esta linha.
+const ATE = '2026-12-28';
+const FIM = Date.parse(ATE + 'T23:59:59-04:00'), ATE_BR = ATE.split('-').reverse().join('/'), acabou = () => Date.now() > FIM;
+if (acabou()) {
+  try { localStorage.removeItem(GUARDA); } catch {}
+  document.getElementById('app').innerHTML = `<div id="entrar"><h1><img class="emblema" src="emblema.svg" width="186" height="214" alt="Uriel Lanches e Cachorro Quente"></h1><div class="quem"><h2>Demonstração encerrada</h2><p>Ela ficou no ar até ${ATE_BR}. Para ver de novo, fale com quem te mandou este link.</p></div></div>`;
+  await new Promise(() => {}); // para aqui: não monta o sistema
+}
+setInterval(() => { if (acabou()) location.reload(); }, 20e3);
 const cardapio = await (await fetch('dados/cardapio.json')).json();
 let mudou = () => {}, usuario = null, papel = true, b, fila, seq = 0;
 const jobs = new Map();
@@ -48,7 +57,7 @@ montar(false);
 const pick = l => l[Math.random() * l.length | 0], logado = () => { if (!usuario) throw new Aviso('Escolha quem está usando.', 'entrar'); return usuario; };
 iniciar({
   demo: {
-    temPapel: () => papel, papel(x) { papel = x; fila.rodar(); mudou(); }, recomecar() { montar(true); mudou(); },
+    ate: ATE_BR.slice(0, 5), temPapel: () => papel, papel(x) { papel = x; fila.rodar(); mudou(); }, recomecar() { montar(true); mudou(); },
     simular(canal) {
       const L = visao(b, PESSOAS[0]).produtos.filter(p => p.ativo && !p.esgotado), l = pick(L.filter(p => !p.bebida)), d = pick(L.filter(p => p.bebida)), bacon = b.ler('adicionais', 'bacon');
       executar(b, INTEGRACAO, 'pedidoExterno', { canal, idExterno: 'simulado-' + Date.now(), tipo: 'entrega', quem: pick(['Marina', 'Diego', 'Patrícia', 'Lucas', 'Renata']), pagamento: canal === 'iFood' ? 'iFood (online)' : 'Pix', pago: true, exemplo: true,
