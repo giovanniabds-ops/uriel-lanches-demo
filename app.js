@@ -144,8 +144,8 @@ export function iniciar(api) {
     salvaK(); pedir(); // a busca fica como está: se a lista mudasse agora, um segundo toque cairia em outro lanche
   }
   function enter() { // número + Enter põe direto, se só um lanche tem esse número
-    if (enviando) return recado(ESPERE); const q = $('busca').value.trim(), L = est.produtos.filter(p => p.ativo && p.numero === q); if (!/^\d+$/.test(q)) return;
-    if (L.length > 1) return recado(`Há ${L.length} lanches com o número ${q}. Escolha na lista.`);
+    if (enviando) return recado(ESPERE); const q = $('busca').value.trim(), L = est.produtos.filter(p => p.ativo && p.numero && +p.numero === +q); if (!/^\d+$/.test(q)) return; // no cardápio impresso, 01 a 07 valem para dois lanches
+    if (L.length > 1) return recado(`O ${+q} pode ser ${L.map(p => p.nome + (p.artesanal ? ' (artesanal)' : '')).join(' ou ')}. Toque no + do certo.`);
     if (!L.length) return recado(`Nenhum lanche com o número ${q}.`); if (L[0].esgotado) return recado(`${L[0].nome} está esgotado.`);
     $('busca').value = ''; soma(L[0].id); recado(`${L[0].nome} no pedido.`);
   }

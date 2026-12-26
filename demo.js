@@ -6,7 +6,7 @@ import { FilaDeImpressao } from './nucleo/fila-impressao.js';
 import { Aviso, diaDeTrabalho } from './nucleo/util.js';
 
 const PESSOAS = [{ id: 'u1', nome: 'Danilo', funcao: 'dono', ativo: true }, { id: 'u2', nome: 'Ana', funcao: 'atendente', ativo: true }, { id: 'u3', nome: 'Chapa', funcao: 'chapa', ativo: true }];
-const INTEGRACAO = { nome: 'Integração', funcao: 'sistema' }, GUARDA = 'uriel-demo-4', MIN = 60e3;
+const INTEGRACAO = { nome: 'Integração', funcao: 'sistema' }, GUARDA = 'uriel-demo-5', MIN = 60e3;
 // Prazo da demonstração: vale até o fim deste dia, em Cuiabá. Para mudar, troque só esta linha.
 const ATE = '2026-12-28';
 const FIM = Date.parse(ATE + 'T23:59:59-04:00'), ATE_BR = ATE.split('-').reverse().join('/'), acabou = () => Date.now() > FIM;

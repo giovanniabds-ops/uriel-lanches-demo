@@ -7,7 +7,7 @@ import { numeroZap } from './whatsapp.js';
 export const FUNCOES = { dono: 'Dono', atendente: 'Atendente', chapa: 'Chapa' };
 export const CANAIS = ['Balcão', 'WhatsApp', 'B2'];
 export const TIPOS = ['mesa', 'retirada', 'entrega'];
-export const PAGAMENTOS = ['Pix', 'Dinheiro', 'Cartão'];
+export const PAGAMENTOS = ['Pix', 'Dinheiro', 'Cartão', 'Vale-refeição'];
 const ABERTOS = ['novo', 'pronto', 'saiu'];
 const PASSOS = { novo: ['pronto'], pronto: ['saiu', 'entregue', 'novo'], saiu: ['entregue', 'pronto'], entregue: ['pronto', 'saiu'], cancelado: [] };
 const H = 3600e3;

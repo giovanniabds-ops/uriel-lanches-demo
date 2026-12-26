@@ -5,7 +5,7 @@ export const ingredientes = descricao => descricao
   : [];
 
 const IGUAIS = {
-  'hamburgueres': 'Hambúrguer', 'hamburgueres caseiro': 'Hambúrguer caseiro', 'salsichas': 'Salsicha', 'ovos': 'Ovo',
+  'hamburgueres': 'Hambúrguer', 'hamburgueres caseiro': 'Hambúrguer caseiro', 'hamburgueres caseiros': 'Hambúrguer caseiro', 'salsichas': 'Salsicha', 'ovos': 'Ovo',
   'calabresa fatiada': 'Calabresa', 'file': 'Filé de carne', 'frango': 'Filé de frango', 'milho verde': 'Milho',
   'cebola fresca': 'Cebola', 'cheddar cremoso': 'Cheddar',
 };
