@@ -1,0 +1,437 @@
+{
+  "fonte": "https://b2f.app/uriellanches",
+  "consultado_em": "2026-12-25",
+  "precos_em": "centavos",
+  "categorias": [
+    "Lanches Tradicionais",
+    "Lanches de Filé",
+    "Lanches de Frango",
+    "Lanches Especiais",
+    "Lanches Com Hambúrguer Caseiro Artesanal 100gr",
+    "Bebidas"
+  ],
+  "produtos": [
+    {
+      "id": "p0",
+      "categoria": "Lanches Tradicionais",
+      "numero": "1",
+      "nome": "X-Universitário",
+      "descricao": "Pão, hambúrguer, salsicha, presunto, queijo, alface, tomate, milho verde",
+      "preco": 1900
+    },
+    {
+      "id": "p1",
+      "categoria": "Lanches Tradicionais",
+      "numero": "2",
+      "nome": "Mega (baguncinha)",
+      "descricao": "Pão, 2 hambúrgueres, ovo, bacon, presunto, queijo, alface, tomate",
+      "preco": 2350
+    },
+    {
+      "id": "p2",
+      "categoria": "Lanches Tradicionais",
+      "numero": "3",
+      "nome": "X-Egg",
+      "descricao": "Pão, hambúrguer, 2 ovos, presunto, queijo, alface, tomate",
+      "preco": 1950
+    },
+    {
+      "id": "p3",
+      "categoria": "Lanches Tradicionais",
+      "numero": "4",
+      "nome": "X-bagunça",
+      "descricao": "Pão, hambúrguer, salsicha, ovo, bacon, presunto, queijo, alface, tomate",
+      "preco": 2450
+    },
+    {
+      "id": "p4",
+      "categoria": "Lanches Tradicionais",
+      "numero": "5",
+      "nome": "X-Calabresa",
+      "descricao": "Pão, calabresa fatiada, hambúrguer, presunto, queijo, alface, tomate",
+      "preco": 2550
+    },
+    {
+      "id": "p5",
+      "categoria": "Lanches Tradicionais",
+      "numero": "6",
+      "nome": "X-Bacon",
+      "descricao": "Pão, hambúrguer, bacon, presunto, queijo, alface, tomate",
+      "preco": 2600
+    },
+    {
+      "id": "p6",
+      "categoria": "Lanches Tradicionais",
+      "numero": "7",
+      "nome": "Duplo X",
+      "descricao": "Pão, 2 hambúrgueres, 2 salsichas, 2 ovos, bacon, presunto, queijo, alface, tomate",
+      "preco": 3250
+    },
+    {
+      "id": "p7",
+      "categoria": "Lanches Tradicionais",
+      "numero": "8",
+      "nome": "Calabresa Bagunça",
+      "descricao": "Pão, calabresa fatiada, salsicha, ovo, bacon, presunto, queijo, alface, tomate",
+      "preco": 3150
+    },
+    {
+      "id": "p8",
+      "categoria": "Lanches Tradicionais",
+      "numero": "9",
+      "nome": "Calabresa Bacon",
+      "descricao": "Pão, hambúrguer, calabresa fatiada, bacon, presunto, queijo, alface, tomate",
+      "preco": 2950
+    },
+    {
+      "id": "p9",
+      "categoria": "Lanches Tradicionais",
+      "numero": "10",
+      "nome": "Big Esquina",
+      "descricao": "Pão, 2 hambúrgueres, 2 ovos, calabresa, bacon, presunto, queijo, alface, tomate",
+      "preco": 3350
+    },
+    {
+      "id": "p10",
+      "categoria": "Lanches Tradicionais",
+      "numero": "11",
+      "nome": "Bauru",
+      "descricao": "Pão, 2 fatias de presunto, 2 fatias de queijo, tomate",
+      "preco": 1500
+    },
+    {
+      "id": "p11",
+      "categoria": "Lanches Tradicionais",
+      "numero": "12",
+      "nome": "Kids",
+      "descricao": "Pão, hambúrguer e queijo",
+      "preco": 1800
+    },
+    {
+      "id": "p12",
+      "categoria": "Lanches de Filé",
+      "numero": "12",
+      "nome": "X-Filé",
+      "descricao": "Pão, filé, queijo, presunto, alface, tomate",
+      "preco": 3900
+    },
+    {
+      "id": "p13",
+      "categoria": "Lanches de Filé",
+      "numero": "13",
+      "nome": "Filé Bagunça",
+      "descricao": "Pão, filé, bacon, salsicha, ovo, presunto, queijo, alface, tomate",
+      "preco": 4400
+    },
+    {
+      "id": "p14",
+      "categoria": "Lanches de Filé",
+      "numero": "14",
+      "nome": "X-Filé (puro hálito)",
+      "descricao": "Pão, filé, alho, cebola, presunto, queijo, alface, tomate",
+      "preco": 4000
+    },
+    {
+      "id": "p15",
+      "categoria": "Lanches de Filé",
+      "numero": "15",
+      "nome": "Filé Bacon",
+      "descricao": "Pão, filé, bacon, presunto, queijo, alface, tomate",
+      "preco": 4150
+    },
+    {
+      "id": "p16",
+      "categoria": "Lanches de Filé",
+      "numero": "16",
+      "nome": "Paulistinha de Filé",
+      "descricao": "Pão francês, filé, cebola, queijo, alface, tomate",
+      "preco": 4000
+    },
+    {
+      "id": "p17",
+      "categoria": "Lanches de Filé",
+      "numero": "17",
+      "nome": "Paulistinha de Filé Bacon",
+      "descricao": "Pão francês, filé, bacon, cebola, queijo, alface, tomate",
+      "preco": 4150
+    },
+    {
+      "id": "p18",
+      "categoria": "Lanches de Filé",
+      "numero": "18",
+      "nome": "Filé Cunhado o Mala",
+      "descricao": "Pão, filé, ovo, bacon, catupiry, presunto, queijo, alface, tomate",
+      "preco": 4500
+    },
+    {
+      "id": "p19",
+      "categoria": "Lanches de Frango",
+      "numero": "19",
+      "nome": "X Fashion",
+      "descricao": "Pão, salsicha, queijo, batata palha, frango, catchup, maionese",
+      "preco": 3000
+    },
+    {
+      "id": "p20",
+      "categoria": "Lanches de Frango",
+      "numero": "20",
+      "nome": "X-Frangolino",
+      "descricao": "Pão, frango, presunto, queijo, alface, tomate",
+      "preco": 2800
+    },
+    {
+      "id": "p21",
+      "categoria": "Lanches de Frango",
+      "numero": "21",
+      "nome": "X-Penosa",
+      "descricao": "Pão, frango, presunto, queijo, alface, bacon, tomate",
+      "preco": 3300
+    },
+    {
+      "id": "p22",
+      "categoria": "Lanches de Frango",
+      "numero": "22",
+      "nome": "X-Frango Bagunça",
+      "descricao": "Pão, frango, ovo, bacon, salsicha, presunto, queijo, alface, tomate",
+      "preco": 3950
+    },
+    {
+      "id": "p23",
+      "categoria": "Lanches de Frango",
+      "numero": "23",
+      "nome": "X-Paulistinha de Frango",
+      "descricao": "Pão francês, frango, cebola, queijo, alface, tomate",
+      "preco": 3500
+    },
+    {
+      "id": "p24",
+      "categoria": "Lanches Especiais",
+      "numero": "26",
+      "nome": "X-Dinamite",
+      "descricao": "Pão, filé, filé de frango, hambúrguer, calabresa, bacon, salsicha, ovo, presunto, queijo, alface, tomate",
+      "preco": 5900
+    },
+    {
+      "id": "p25",
+      "categoria": "Lanches Especiais",
+      "numero": "27",
+      "nome": "Vegetariano (sem hambúrguer de soja)",
+      "descricao": "Pão, catupiry, ovo, queijo, milho verde, alface, tomate, batata palha",
+      "preco": 1900
+    },
+    {
+      "id": "p26",
+      "categoria": "Lanches Especiais",
+      "numero": "28",
+      "nome": "Triplo X",
+      "descricao": "Pão, filé, filé de frango, picanha, 2 hambúrgueres, calabresa, bacon, 2 salsichas, 2 ovos, 2 fatias de presunto, 2 fatias de queijo, alface, tomate",
+      "preco": 7200
+    },
+    {
+      "id": "p27",
+      "categoria": "Lanches Especiais",
+      "numero": "29",
+      "nome": "Prensadinho",
+      "descricao": "Pão de dog, salsicha, queijo, bacon, batata palha, catchup, maionese, mussarela",
+      "preco": 1850
+    },
+    {
+      "id": "p28",
+      "categoria": "Lanches Especiais",
+      "numero": "30",
+      "nome": "Prensadão",
+      "descricao": "Pão de dog, catchup, maionese, calabresa, ovo, salsicha, bacon, batata palha, mussarela",
+      "preco": 2850
+    },
+    {
+      "id": "p29",
+      "categoria": "Lanches Especiais",
+      "numero": "31",
+      "nome": "Prensadão com Calabresa",
+      "descricao": "Pão de dog, maionese, catchup, batata palha, calabresa, salsicha, mussarela",
+      "preco": 2250
+    },
+    {
+      "id": "p30",
+      "categoria": "Lanches Especiais",
+      "numero": "32",
+      "nome": "Prensado com Frango",
+      "descricao": "Pão de dog, maionese, catchup, salsicha, batata palha, frango, mussarela",
+      "preco": 2600
+    },
+    {
+      "id": "p31",
+      "categoria": "Lanches Com Hambúrguer Caseiro Artesanal 100gr",
+      "numero": "01",
+      "nome": "X-Bombado Caseiro",
+      "descricao": "Pão de hamburgão, 2 hambúrgueres caseiro, salada, milho, batata, presunto, mussarela e catupiry",
+      "preco": 3200
+    },
+    {
+      "id": "p32",
+      "categoria": "Lanches Com Hambúrguer Caseiro Artesanal 100gr",
+      "numero": "02",
+      "nome": "X-Buguer Caseiro",
+      "descricao": "Pão de hamburgão, hambúrguer caseiro, salada, presunto, mussarela, catupiry",
+      "preco": 2650
+    },
+    {
+      "id": "p33",
+      "categoria": "Lanches Com Hambúrguer Caseiro Artesanal 100gr",
+      "numero": "03",
+      "nome": "X Bacon Caseiro",
+      "descricao": "Pão de hamburgão, bacon, hambúrguer caseiro, ovo, salada, presunto, mussarela e catupiry",
+      "preco": 3500
+    },
+    {
+      "id": "p34",
+      "categoria": "Lanches Com Hambúrguer Caseiro Artesanal 100gr",
+      "numero": "04",
+      "nome": "X-Calabresa Caseiro",
+      "descricao": "Pão de hamburgão, hambúrguer caseiro, calabresa, salada, mussarela, catupiry",
+      "preco": 3300
+    },
+    {
+      "id": "p35",
+      "categoria": "Lanches Com Hambúrguer Caseiro Artesanal 100gr",
+      "numero": "05",
+      "nome": "X-Burguer Psicodélico",
+      "descricao": "Pão de hamburgão, 2 hambúrgueres caseiro, 2 salsichas, cheddar cremoso, bacon, mussarela, presunto, salada e calabresa",
+      "preco": 4400
+    },
+    {
+      "id": "p36",
+      "categoria": "Lanches Com Hambúrguer Caseiro Artesanal 100gr",
+      "numero": "06",
+      "nome": "Pra Elas",
+      "descricao": "Pão de hamburgão, hambúrguer caseiro, cebola fresca, mussarela, presunto, salada, milho e catupiry",
+      "preco": 2950
+    },
+    {
+      "id": "p37",
+      "categoria": "Lanches Com Hambúrguer Caseiro Artesanal 100gr",
+      "numero": "07",
+      "nome": "X-Talarika",
+      "descricao": "Pão de hamburgão, molho cremoso de pimenta, 2 hambúrgueres caseiro, cebola fresca, salada, mussarela e barbecue",
+      "preco": 3350
+    },
+    {
+      "id": "p38",
+      "categoria": "Bebidas",
+      "numero": null,
+      "nome": "Suco natural de laranja 1L",
+      "descricao": null,
+      "preco": 2500
+    },
+    {
+      "id": "p39",
+      "categoria": "Bebidas",
+      "numero": null,
+      "nome": "Água c/ gás",
+      "descricao": null,
+      "preco": 600
+    },
+    {
+      "id": "p40",
+      "categoria": "Bebidas",
+      "numero": null,
+      "nome": "Água sem gás",
+      "descricao": null,
+      "preco": 550
+    },
+    {
+      "id": "p41",
+      "categoria": "Bebidas",
+      "numero": null,
+      "nome": "Coca-cola 1,5 litros",
+      "descricao": null,
+      "preco": 1700
+    },
+    {
+      "id": "p42",
+      "categoria": "Bebidas",
+      "numero": null,
+      "nome": "Guaraná lata",
+      "descricao": null,
+      "preco": 800
+    },
+    {
+      "id": "p43",
+      "categoria": "Bebidas",
+      "numero": null,
+      "nome": "Sprite lata",
+      "descricao": null,
+      "preco": 800
+    },
+    {
+      "id": "p44",
+      "categoria": "Bebidas",
+      "numero": null,
+      "nome": "Fanta lata",
+      "descricao": null,
+      "preco": 800
+    },
+    {
+      "id": "p45",
+      "categoria": "Bebidas",
+      "numero": null,
+      "nome": "Coca-cola lata",
+      "descricao": null,
+      "preco": 800
+    }
+  ],
+  "adicionais": [
+    {
+      "nome": "Filé de carne",
+      "preco": 1700
+    },
+    {
+      "nome": "Filé de frango",
+      "preco": 1700
+    },
+    {
+      "nome": "Hambúrguer",
+      "preco": 400
+    },
+    {
+      "nome": "Salsicha",
+      "preco": 300
+    },
+    {
+      "nome": "Bacon",
+      "preco": 600
+    },
+    {
+      "nome": "Ovo",
+      "preco": 300
+    },
+    {
+      "nome": "Catupiry",
+      "preco": 400
+    },
+    {
+      "nome": "Cream cheese",
+      "preco": 400
+    },
+    {
+      "nome": "Cheddar",
+      "preco": 400
+    },
+    {
+      "nome": "Hambúrguer caseiro",
+      "preco": 800
+    },
+    {
+      "nome": "Mussarela",
+      "preco": 300
+    },
+    {
+      "nome": "Milho",
+      "preco": 300
+    },
+    {
+      "nome": "Batata palha",
+      "preco": 300
+    }
+  ]
+}
