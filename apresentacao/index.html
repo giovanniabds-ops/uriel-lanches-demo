@@ -51,7 +51,7 @@ footer{background:var(--ink);color:#fff;padding:28px max(5vw,20px);font-size:15p
     <h1>Danilo, você cuida do lanche. O sistema cuida do resto.</h1>
     <p>Pedido do balcão e do WhatsApp na mesma fila, comanda na chapa e caixa pronto no fim da noite.</p>
     <div class="botoes"><a class="bt testa" href="../">Testar no celular</a><a class="bt dois" href="#noite">Ver uma noite com ele</a></div>
-    <small class="prazo">O teste fica no ar até 28/12, com o seu cardápio e pedidos de exemplo.</small></div>
+    <small class="prazo">O teste fica no ar até 05/01, com o seu cardápio e pedidos de exemplo.</small></div>
   <div class="par"><div class="fone"><img src="pedir.jpg" width="720" height="1480" alt="Tela de anotar pedido, com os lanches do cardápio do Uriel"></div><div class="fone"><img src="resumo.jpg" width="720" height="1480" alt="Conversa de WhatsApp em que o atendimento automático monta o pedido e pede a confirmação do cliente"></div></div>
 </div></header>
 <main>
@@ -91,7 +91,7 @@ footer{background:var(--ink);color:#fff;padding:28px max(5vw,20px);font-size:15p
 { const $ = i => document.getElementById(i), r = n => 'R$ ' + n.toLocaleString('pt-BR');
   const faz = () => { const n = +$('c-n').value, v = +$('c-v').value, d = +$('c-d').value; $('o-n').textContent = n; $('o-v').textContent = r(v); $('o-d').textContent = d; $('o-t').textContent = r(n * v * d); };
   for (const i of ['c-n', 'c-v', 'c-d']) $(i).addEventListener('input', faz); faz();
-  if (Date.now() > Date.parse('2026-12-28T23:59:59-04:00')) { for (const a of document.querySelectorAll('.testa')) a.remove(); document.querySelector('.prazo').textContent = 'O período de teste terminou. Fale com a gente para abrir de novo.'; $('hoje').textContent = 'Pronto'; $('testar').textContent = 'A gente abre o teste de novo, e você mexe à vontade no celular. Nada é cobrado nem impresso de verdade.'; }
+  if (Date.now() > Date.parse('2027-01-05T23:59:59-04:00')) { for (const a of document.querySelectorAll('.testa')) a.remove(); document.querySelector('.prazo').textContent = 'O período de teste terminou. Fale com a gente para abrir de novo.'; $('hoje').textContent = 'Pronto'; $('testar').textContent = 'A gente abre o teste de novo, e você mexe à vontade no celular. Nada é cobrado nem impresso de verdade.'; }
   $('volta').addEventListener('click', e => { if (document.referrer.startsWith(location.origin) && history.length > 1) { e.preventDefault(); history.back(); } });
 }
 </script></body></html>
